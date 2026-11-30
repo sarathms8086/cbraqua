@@ -31,17 +31,26 @@ const Footer = () => {
             <div className="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-                <a href="https://wa.me/919036829948" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-500 transition-colors">
-                  WhatsApp / Support: +91 90368 29948
+                <a href="https://wa.me/919481816563" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-500 transition-colors">
+                  WhatsApp / Support: +91 94818 16563
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-                <span>hello@cbraqua.com</span>
+                <a href="mailto:cbraquaculture@gmail.com" className="hover:text-sky-500 transition-colors">
+                  cbraquaculture@gmail.com
+                </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <MapPin className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-                <span>Aquaculture Studio &amp; Facility, South India</span>
+                <a
+                  href="https://www.google.com/maps?mstk=AUtExfDK2E8bLppqoMyXFwPwlrViWI9YK6qxu3nJVF7Vmc_OTH77bgqMV1BdwyyEyJSFOVHJkx18CKtHxx9lwBbMAyCrhihy99C98Zq_QMBrQHplm0NmSXXOm3cQ1Gx-a2O2EwVlqFqzdzRAiQMQgNQFzmXW3D4FsBoGbyPBzg6kNyHIewo&hl=en&pvq=Cg0vZy8xMXA2MjViMm1jSghjYnIgYXF1YYABAZABAQ&fvr=1&vet=10CAAQoqAOahcKEwjYgvfH86-YAxUAAAAAHQAAAAAQBg..i&cs=0&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x3bae2313e6c6bfbf:0x6108b61659fa6542"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-sky-500 transition-colors underline-offset-2 hover:underline"
+                >
+                  Bangalore, Karnataka
+                </a>
               </div>
             </div>
           </div>

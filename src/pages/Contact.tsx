@@ -4,7 +4,7 @@ import { useAdmin, DEFAULT_PAGE_CONTENT } from "@/contexts/AdminContext";
 import { useSEO } from "@/hooks/use-seo";
 import { apiFetch } from "@/lib/api";
 
-const SUPPORT_EMAIL_FALLBACK = "hello@cbraqua.com";
+const SUPPORT_EMAIL_FALLBACK = "cbraquaculture@gmail.com";
 
 const Contact = () => {
   const { siteSettings } = useAdmin();
@@ -13,7 +13,7 @@ const Contact = () => {
 
   useSEO({
     title: "Contact Us",
-    description: "Get in touch with DANYWENS — order support, returns, press, and wholesale inquiries.",
+    description: "Get in touch with CBR AQUA CULTURE — order support, live fish inquiries, and custom aquascapes.",
     path: "/contact",
   });
   const [submitted, setSubmitted] = useState(false);
@@ -48,7 +48,7 @@ const Contact = () => {
       setFellBack(false);
     } catch {
       // Server-send unavailable — open the customer's mail app instead.
-      const subject = `[Danywens] ${form.subject} — ${fullName}`;
+      const subject = `[CBR AQUA] ${form.subject} — ${fullName}`;
       const body = `Name: ${fullName}\nEmail: ${form.email}\nSubject: ${form.subject}\n\n${form.message}`;
       window.location.href = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       setFellBack(true);
@@ -65,10 +65,36 @@ const Contact = () => {
           <h1 className="text-3xl md:text-5xl font-heading tracking-tight mb-2">Contact Us</h1>
           <p className="text-sm text-muted-foreground mb-12">{contact.subtitle}</p>
           {(contact.email || contact.phone || contact.address) && (
-            <div className="mb-10 space-y-1 text-sm text-muted-foreground border border-border rounded-xl p-5">
-              {contact.email && <p><span className="font-semibold text-foreground">Email:</span> {contact.email}</p>}
-              {contact.phone && <p><span className="font-semibold text-foreground">Phone:</span> {contact.phone}</p>}
-              {contact.address && <p><span className="font-semibold text-foreground">Address:</span> {contact.address}</p>}
+            <div className="mb-10 space-y-2 text-sm text-muted-foreground border border-border rounded-xl p-5">
+              {contact.email && (
+                <p>
+                  <span className="font-semibold text-foreground">Email:</span>{" "}
+                  <a href={`mailto:${contact.email}`} className="text-sky-600 dark:text-sky-400 hover:underline">
+                    {contact.email}
+                  </a>
+                </p>
+              )}
+              {contact.phone && (
+                <p>
+                  <span className="font-semibold text-foreground">WhatsApp / Phone:</span>{" "}
+                  <a href="https://wa.me/919481816563" target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline">
+                    {contact.phone}
+                  </a>
+                </p>
+              )}
+              {contact.address && (
+                <p>
+                  <span className="font-semibold text-foreground">Location:</span>{" "}
+                  <a
+                    href="https://www.google.com/maps?mstk=AUtExfDK2E8bLppqoMyXFwPwlrViWI9YK6qxu3nJVF7Vmc_OTH77bgqMV1BdwyyEyJSFOVHJkx18CKtHxx9lwBbMAyCrhihy99C98Zq_QMBrQHplm0NmSXXOm3cQ1Gx-a2O2EwVlqFqzdzRAiQMQgNQFzmXW3D4FsBoGbyPBzg6kNyHIewo&hl=en&pvq=Cg0vZy8xMXA2MjViMm1jSghjYnIgYXF1YYABAZABAQ&fvr=1&vet=10CAAQoqAOahcKEwjYgvfH86-YAxUAAAAAHQAAAAAQBg..i&cs=0&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x3bae2313e6c6bfbf:0x6108b61659fa6542"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-600 dark:text-sky-400 hover:underline font-medium"
+                  >
+                    {contact.address} (Open in Google Maps)
+                  </a>
+                </p>
+              )}
             </div>
           )}
 

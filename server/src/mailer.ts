@@ -4,9 +4,9 @@ import nodemailer from "nodemailer";
 // mail is considered "not configured" and callers fall back gracefully.
 const SMTP_HOST = process.env.SMTP_HOST || "smtpout.secureserver.net";
 const SMTP_PORT = parseInt(process.env.SMTP_PORT || "465", 10);
-const SMTP_USER = process.env.SMTP_USER || "hello@danywens.com";
+const SMTP_USER = process.env.SMTP_USER || "cbraquaculture@gmail.com";
 const SMTP_PASS = process.env.SMTP_PASS || "";
-const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || SMTP_USER;
+const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || "cbraquaculture@gmail.com";
 
 export function isMailConfigured(): boolean {
   return Boolean(SMTP_PASS && !SMTP_PASS.includes("placeholder"));
