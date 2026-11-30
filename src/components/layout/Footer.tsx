@@ -31,8 +31,8 @@ const Footer = () => {
             <div className="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-                <a href="https://wa.me/919481816563" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-500 transition-colors">
-                  WhatsApp / Support: +91 94818 16563
+                <a href="https://wa.me/919036829948" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-500 transition-colors">
+                  WhatsApp / Support: +91 90368 29948
                 </a>
               </div>
               <div className="flex items-center gap-2.5">

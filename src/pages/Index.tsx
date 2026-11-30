@@ -269,7 +269,7 @@ const Index = () => {
 
             {/* Middle: WhatsApp Chat Action */}
             <a
-              href="https://wa.me/919481816563"
+              href="https://wa.me/919036829948"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 group"

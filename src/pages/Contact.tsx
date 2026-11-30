@@ -77,7 +77,7 @@ const Contact = () => {
               {contact.phone && (
                 <p>
                   <span className="font-semibold text-foreground">WhatsApp / Phone:</span>{" "}
-                  <a href="https://wa.me/919481816563" target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline">
+                  <a href="https://wa.me/919036829948" target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline">
                     {contact.phone}
                   </a>
                 </p>
