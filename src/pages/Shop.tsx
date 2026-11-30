@@ -239,14 +239,14 @@ const Shop = () => {
       {/* Quick View Modal */}
       {quickViewProduct && (
         <Dialog open={!!quickViewProduct} onOpenChange={() => setQuickViewProduct(null)}>
-          <DialogContent className="max-w-2xl bg-[#0c1622] border border-[#172838] text-white p-6 rounded-3xl">
+          <DialogContent className="max-w-2xl bg-white dark:bg-[#0c1622] border border-slate-200/80 dark:border-[#172838] text-slate-800 dark:text-white p-6 rounded-3xl shadow-xl">
             <DialogHeader className="sr-only">
               <DialogTitle>{quickViewProduct.name}</DialogTitle>
             </DialogHeader>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
-              {/* Product Image */}
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#070e15] border border-[#172838]">
+              {/* Product Image with CBR Watermark */}
+              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-sky-50 dark:bg-[#070e15] border border-slate-200 dark:border-[#172838]">
                 <img
                   src={
                     quickViewProduct.colors?.[0]?.image ||
@@ -255,12 +255,25 @@ const Shop = () => {
                   alt={quickViewProduct.name}
                   className="w-full h-full object-cover"
                 />
+
+                {/* Official CBR Watermark Overlay */}
+                <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-6">
+                  <img
+                    src="/cbr-watermark.png"
+                    alt="CBR Aqua Culture"
+                    className="w-1/2 max-w-[120px] object-contain opacity-35 select-none drop-shadow"
+                  />
+                </div>
+                <div className="absolute bottom-2 right-2 pointer-events-none bg-slate-950/60 backdrop-blur-[3px] rounded-lg px-1.5 py-0.5 flex items-center gap-1 border border-white/15">
+                  <img src="/cbr-watermark.png" alt="" className="h-3.5 w-auto object-contain opacity-90" />
+                  <span className="text-[8px] font-bold text-white tracking-wider uppercase">CBR</span>
+                </div>
               </div>
 
               {/* Product Details */}
               <div className="flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest block mb-1">
+                  <span className="text-[10px] font-bold text-sky-600 dark:text-cyan-400 uppercase tracking-widest block mb-1">
                     {quickViewProduct.category?.replace(/-/g, " ")}
                   </span>
                   <h3 className="text-xl font-bold text-white mb-2 leading-snug">

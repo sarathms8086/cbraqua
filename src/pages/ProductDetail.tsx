@@ -193,6 +193,21 @@ const ProductDetail = () => {
                       "/placeholder.svg";
                   }}
                 />
+
+                {/* Official CBR Watermark Overlay on Main Product Image */}
+                <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-8">
+                  <img
+                    src="/cbr-watermark.png"
+                    alt="CBR Aqua Culture"
+                    className="w-1/3 max-w-[200px] object-contain opacity-35 select-none drop-shadow-md"
+                  />
+                </div>
+
+                {/* Corner Watermark Badge */}
+                <div className="absolute bottom-4 right-4 pointer-events-none bg-slate-950/60 backdrop-blur-[4px] rounded-xl px-2.5 py-1 flex items-center gap-2 border border-white/20 shadow-md">
+                  <img src="/cbr-watermark.png" alt="" className="h-5 w-auto object-contain opacity-95" />
+                  <span className="text-[10px] font-bold text-white tracking-widest uppercase">CBR AQUA</span>
+                </div>
                 <button
                   type="button"
                   onClick={(e) => {

@@ -102,11 +102,7 @@ const Header = () => {
                 <SheetTitle className="sr-only">CBR AQUA Navigation</SheetTitle>
                 
                 <div className="flex items-center gap-3 mb-8 pb-4 border-b border-sky-100 dark:border-slate-800">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-sky-500 to-blue-700 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
-                    <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z" />
-                    </svg>
-                  </div>
+                  <img src="/cbr-logo.png" alt="CBR Aqua Culture" className="h-12 w-auto object-contain" />
                   <div>
                     <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white block font-serif">
                       {siteSettings.brandName || "CBR AQUA CULTURE"}
@@ -169,15 +165,11 @@ const Header = () => {
 
           {/* Brand Logo Link */}
           <Link to="/" className="flex items-center gap-3 group">
-            {/* Logo Icon with Wavy / Fish Style */}
-            <div className="relative w-10 h-10 rounded-full bg-gradient-to-tr from-[#0284c7] via-[#0ea5e9] to-[#38bdf8] p-[2px] shadow-sm shadow-sky-500/20 group-hover:scale-105 transition-transform">
-              <div className="w-full h-full rounded-full bg-white dark:bg-[#070b13] flex items-center justify-center">
-                <svg viewBox="0 0 24 24" className="w-5 h-5 text-sky-600 dark:text-sky-400 fill-current">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z" />
-                </svg>
-              </div>
-            </div>
-
+            <img
+              src="/cbr-logo.png"
+              alt="CBR Aqua Culture"
+              className="h-10 sm:h-12 w-auto object-contain group-hover:scale-105 transition-transform"
+            />
             {/* Typography */}
             <div className="flex flex-col">
               <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white font-serif leading-tight">

@@ -58,6 +58,22 @@ const ShopProductCard = ({ product, unitLabel }: ShopProductCardProps) => {
             NEW
           </span>
         )}
+
+        {/* Official CBR Aqua Culture Watermark Overlay */}
+        <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-6">
+          <img
+            src="/cbr-watermark.png"
+            alt="CBR Aqua Culture"
+            className="w-1/2 max-w-[120px] object-contain opacity-35 drop-shadow select-none"
+            loading="lazy"
+          />
+        </div>
+
+        {/* Corner Watermark Brand Tag */}
+        <div className="absolute bottom-2 right-2 pointer-events-none bg-slate-950/60 backdrop-blur-[3px] rounded-lg px-1.5 py-0.5 flex items-center gap-1 border border-white/15 shadow-xs">
+          <img src="/cbr-watermark.png" alt="" className="h-3.5 w-auto object-contain opacity-90" />
+          <span className="text-[8px] font-bold text-white tracking-wider uppercase">CBR</span>
+        </div>
       </Link>
 
       {/* Card Info & Action Button */}
