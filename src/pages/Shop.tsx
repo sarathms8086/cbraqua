@@ -121,20 +121,20 @@ const Shop = () => {
   return (
     <Layout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
-        {/* Breadcrumb & Heading (Matches Screenshot 1) */}
+        {/* Breadcrumb & Heading */}
         <div className="mb-8">
-          <span className="text-[11px] font-bold text-cyan-400 tracking-[0.2em] uppercase block mb-1.5">
+          <span className="text-[11px] font-bold text-sky-600 dark:text-cyan-400 tracking-[0.2em] uppercase block mb-1.5">
             SHOP
           </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            All products
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-serif">
+            All Products
           </h1>
         </div>
 
         {/* Two-Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
-          {/* Left Column: Filter Sidebar (Matches Screenshot 1) */}
-          <aside className="w-full lg:col-span-1 rounded-2xl bg-[#0c1622] border border-[#172838] p-4 lg:sticky lg:top-24">
+          {/* Left Column: Filter Sidebar */}
+          <aside className="w-full lg:col-span-1 rounded-3xl bg-white dark:bg-[#0c1622] border border-slate-200/80 dark:border-[#172838] p-4 lg:sticky lg:top-24 shadow-sm">
             {/* Search Input in Sidebar */}
             <div className="relative mb-5">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -148,8 +148,8 @@ const Shop = () => {
                   else p.delete("search");
                   setSearchParams(p);
                 }}
-                placeholder="Search..."
-                className="w-full bg-[#070e15] border border-[#1b2c3d] text-white text-xs pl-9 pr-8 py-2 rounded-xl focus:outline-none focus:border-cyan-400 transition-colors placeholder-slate-400"
+                placeholder="Search products..."
+                className="w-full bg-slate-50 dark:bg-[#070e15] border border-slate-200 dark:border-[#1b2c3d] text-slate-900 dark:text-white text-xs pl-9 pr-8 py-2 rounded-xl focus:outline-none focus:border-sky-500 transition-colors placeholder-slate-400"
               />
               {searchTerm && (
                 <button
@@ -159,7 +159,7 @@ const Shop = () => {
                     p.delete("search");
                     setSearchParams(p);
                   }}
-                  className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white"
+                  className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-white"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -167,12 +167,12 @@ const Shop = () => {
             </div>
 
             {/* Categories Header with Icon */}
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 px-2 py-1.5 mb-2 border-b border-[#172838]/80 pb-2">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-cyan-400" />
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 px-2 py-1.5 mb-2 border-b border-slate-150 dark:border-[#172838]/80 pb-2">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-sky-600 dark:text-cyan-400" />
               <span>Categories</span>
             </div>
 
-            {/* Category Navigation Pills List (Matches Screenshot 1) */}
+            {/* Category Navigation Pills List */}
             <nav className="flex flex-col gap-1 max-h-[65vh] overflow-y-auto pr-1 custom-scrollbar">
               {CATEGORIES.map((cat) => {
                 const isSelected = selectedCategory === cat.id;
@@ -182,33 +182,33 @@ const Shop = () => {
                     onClick={() => handleSelectCategory(cat.id)}
                     className={`w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium transition-all flex items-center justify-between ${
                       isSelected
-                        ? "bg-[#0d2232] text-cyan-300 font-bold border border-cyan-500/40 shadow-sm shadow-cyan-950"
-                        : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent"
+                        ? "bg-sky-50 dark:bg-[#0d2232] text-sky-600 dark:text-cyan-300 font-bold border border-sky-200 dark:border-cyan-500/40 shadow-xs"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/5 border border-transparent"
                     }`}
                   >
                     <span>{cat.label}</span>
-                    {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />}
+                    {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-sky-600 dark:bg-cyan-400" />}
                   </button>
                 );
               })}
             </nav>
           </aside>
 
-          {/* Right Column: 3-Columns Product Grid (Matches Screenshot 1) */}
+          {/* Right Column: 3-Columns Product Grid */}
           <main className="w-full lg:col-span-3">
             {isLoading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {[...Array(6)].map((_, i) => (
                   <div
                     key={i}
-                    className="h-72 rounded-2xl bg-[#0c1622] border border-[#172838] animate-pulse"
+                    className="h-72 rounded-3xl bg-slate-100 dark:bg-[#0c1622] border border-slate-200 dark:border-[#172838] animate-pulse"
                   />
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="text-center py-20 rounded-2xl bg-[#0c1622] border border-[#172838] p-8">
-                <p className="text-base font-semibold text-white mb-2">No products found</p>
-                <p className="text-xs text-slate-400 mb-6">
+              <div className="text-center py-20 rounded-3xl bg-white dark:bg-[#0c1622] border border-slate-200 dark:border-[#172838] p-8 shadow-sm">
+                <p className="text-base font-semibold text-slate-900 dark:text-white mb-2">No products found</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
                   Try adjusting your search query or selecting a different category.
                 </p>
                 <button
@@ -217,7 +217,7 @@ const Shop = () => {
                     setSearchTerm("");
                     setSearchParams({});
                   }}
-                  className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-5 py-2 rounded-full text-xs font-bold transition-all"
+                  className="bg-sky-600 hover:bg-sky-500 text-white px-5 py-2 rounded-full text-xs font-bold transition-all shadow-sm"
                 >
                   Reset all filters
                 </button>
@@ -228,7 +228,6 @@ const Shop = () => {
                   <ShopProductCard
                     key={product.id}
                     product={product}
-                    onQuickView={handleQuickView}
                   />
                 ))}
               </div>

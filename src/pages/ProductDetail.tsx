@@ -145,7 +145,7 @@ const ProductDetail = () => {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-[#f8f6f2] pt-[96px] md:pt-24">
+      <div className="min-h-screen bg-slate-50 dark:bg-[#070b13] pt-[96px] md:pt-24 transition-colors duration-200 text-slate-800 dark:text-white">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-4 px-3 py-3 sm:gap-5 sm:px-4 md:px-6 md:py-6 lg:grid-cols-[minmax(0,1.62fr)_minmax(360px,0.82fr)] lg:items-start">
 
           {/* Gallery */}
@@ -400,24 +400,24 @@ const ProductDetail = () => {
 
           {/* Info */}
           <aside className="lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-[#172838] bg-[#0c1622] p-5 shadow-xl md:p-6 text-white">
+            <div className="rounded-3xl border border-slate-200/80 dark:border-[#172838] bg-white dark:bg-[#0c1622] p-5 shadow-sm md:p-6 text-slate-800 dark:text-white">
               <div className="mb-4 flex items-start justify-between gap-4">
                 <div>
-                  <div className="mb-2 flex items-center gap-2 text-[11px] text-cyan-400 font-semibold tracking-wider uppercase">
-                    <Link to="/" className="hover:text-cyan-300 transition-colors">Home</Link>
+                  <div className="mb-2 flex items-center gap-2 text-[11px] text-sky-600 dark:text-cyan-400 font-semibold tracking-wider uppercase">
+                    <Link to="/" className="hover:text-sky-500 transition-colors">Home</Link>
                     <span>/</span>
-                    <Link to="/shop" className="hover:text-cyan-300 transition-colors">Shop</Link>
+                    <Link to="/shop" className="hover:text-sky-500 transition-colors">Shop</Link>
                     <span>/</span>
                     <span className="text-slate-400 capitalize">{product.category?.replace(/-/g, " ")}</span>
                   </div>
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-white leading-tight">
+                  <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-tight font-serif">
                     {product.name}
                   </h1>
                   <div className="flex items-center gap-3 mt-2">
-                    <span className="text-2xl font-extrabold text-[#00c8f8]">
+                    <span className="text-2xl font-extrabold text-sky-600 dark:text-[#00c8f8]">
                       {formatPrice(product.price)}
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       {(product as any).stock || 25} in stock
                     </span>
                   </div>
@@ -440,8 +440,8 @@ const ProductDetail = () => {
                         }}
                         className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                           selectedSize === size
-                            ? "bg-[#00c8f8] text-slate-950 font-bold shadow-md shadow-cyan-500/20"
-                            : "bg-[#111e2c] border border-[#1d3347] text-slate-300 hover:text-white hover:border-cyan-400/50"
+                            ? "bg-[#0c2b48] text-white dark:bg-sky-500 dark:text-slate-950 font-bold shadow-sm"
+                            : "bg-slate-100 dark:bg-[#111e2c] border border-slate-200 dark:border-[#1d3347] text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-sky-400/50"
                         }`}
                       >
                         {size}
@@ -455,7 +455,7 @@ const ProductDetail = () => {
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 mt-4">
                 <button
                   onClick={handleAddToBag}
-                  className="min-h-12 rounded-full bg-[#00c8f8] hover:bg-cyan-300 active:scale-95 text-slate-950 text-xs font-bold uppercase tracking-wider transition-all shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2"
+                  className="min-h-12 rounded-full bg-[#f59e0b] hover:bg-[#d97706] active:scale-95 text-slate-950 text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-amber-500/20 flex items-center justify-center gap-2"
                 >
                   Add to Cart
                 </button>
@@ -464,29 +464,29 @@ const ProductDetail = () => {
                     handleAddToBag();
                     window.location.href = "/checkout";
                   }}
-                  className="min-h-12 rounded-full bg-[#111e2c] hover:bg-[#162738] border border-[#1d3347] hover:border-cyan-400 text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+                  className="min-h-12 rounded-full bg-[#0c2b48] hover:bg-[#071b30] dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-sm"
                 >
                   Buy Now
                 </button>
               </div>
 
               {/* Live Arrival Guarantee Callout */}
-              <div className="mt-5 p-3.5 rounded-xl bg-[#08121c] border border-[#172838] flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#00d796]/10 border border-[#00d796]/30 flex items-center justify-center shrink-0">
-                  <span className="w-2 h-2 rounded-full bg-[#00d796]" />
+              <div className="mt-5 p-3.5 rounded-2xl bg-sky-50/70 dark:bg-[#08121c] border border-sky-100 dark:border-[#172838] flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 </div>
                 <div className="text-xs">
-                  <span className="font-bold text-white block">100% Live Arrival Guaranteed</span>
-                  <span className="text-slate-400 text-[11px]">Shipped in insulated thermocol with medical-grade oxygen.</span>
+                  <span className="font-bold text-slate-900 dark:text-white block">100% Live Arrival Guaranteed</span>
+                  <span className="text-slate-500 dark:text-slate-400 text-[11px]">Shipped in insulated thermocol with medical-grade oxygen.</span>
                 </div>
               </div>
             </div>
 
             <Tabs
               defaultValue="details"
-              className="mt-4 rounded-2xl border border-[#172838] bg-[#0c1622] p-4 shadow-xl text-white"
+              className="mt-4 rounded-3xl border border-slate-200/80 dark:border-[#172838] bg-white dark:bg-[#0c1622] p-4 shadow-sm text-slate-800 dark:text-white"
             >
-              <TabsList className="grid h-auto w-full grid-cols-3 rounded-none border-b border-[#172838] bg-transparent p-0">
+              <TabsList className="grid h-auto w-full grid-cols-3 rounded-none border-b border-slate-150 dark:border-[#172838] bg-transparent p-0">
                 <TabsTrigger
                   value="details"
                   className="rounded-none border-b-2 border-transparent py-3 text-xs font-bold text-slate-400 data-[state=active]:border-[#00c8f8] data-[state=active]:text-white data-[state=active]:bg-transparent"

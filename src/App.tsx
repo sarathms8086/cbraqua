@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/components/cart/CartContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AdminProvider } from "@/contexts/AdminContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { buildOrganizationJsonLd } from "@/hooks/use-seo";
 
@@ -84,17 +85,18 @@ const AdminRoute = ({ children }: { children: React.ReactNode }) => (
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <AdminProvider>
-        <AuthProvider>
-          <CartProvider>
-            <Toaster />
-            <Sonner />
-            <SiteJsonLd />
-            <BrowserRouter>
-              <ScrollToTop />
-              <CartDrawer />
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
+      <ThemeProvider>
+        <AdminProvider>
+          <AuthProvider>
+            <CartProvider>
+              <Toaster />
+              <Sonner />
+              <SiteJsonLd />
+              <BrowserRouter>
+                <ScrollToTop />
+                <CartDrawer />
+                <Suspense fallback={<PageLoader />}>
+                  <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/shop" element={<Shop />} />
                   <Route path="/product/:slug" element={<ProductDetail />} />
@@ -132,8 +134,9 @@ const App = () => (
           </CartProvider>
         </AuthProvider>
       </AdminProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
+    </ThemeProvider>
+  </TooltipProvider>
+</QueryClientProvider>
 );
 
 export default App;

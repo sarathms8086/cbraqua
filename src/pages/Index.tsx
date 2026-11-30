@@ -1,342 +1,305 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Sparkles, MessageSquare, ShieldCheck, HeartHandshake, Truck, Droplets } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, MessageSquare, Fish, Leaf, Box, FlaskConical, Sparkles } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import ShopProductCard from "@/components/shop/ShopProductCard";
-import { products as fallbackProducts, CATEGORIES } from "@/data/products";
+import { products as fallbackProducts } from "@/data/products";
 import { useAdmin } from "@/contexts/AdminContext";
 import { useSEO } from "@/hooks/use-seo";
-
-const heroSlides = [
-  {
-    image: "https://images.unsplash.com/photo-1520302630591-fd1c66edc19d?auto=format&fit=crop&w=1920&q=85",
-    tag: "New arrivals every week",
-    h1Part1: "Rare fish, ",
-    h1Highlight: "reef-clean",
-    h1Part2: "water, done right.",
-    subtitle: "CBR AQUA CULTURE curates ornamental fish, koi, planted aquascapes and pro-grade hardware — hand-selected by aquarists, delivered with a live-arrival promise.",
-  },
-  {
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?auto=format&fit=crop&w=1920&q=85",
-    tag: "Custom Planted Aquariums",
-    h1Part1: "Living art for ",
-    h1Highlight: "modern spaces",
-    h1Part2: "engineered to thrive.",
-    subtitle: "Turnkey nature aquascapes, terrariums, and precision CO2 hardware installed and supported by professional aquarists.",
-  },
-];
 
 const categoryCards = [
   {
     id: "ornamental-fish",
-    name: "Live Ornamental Fish",
-    subtitle: "Bettas, Koi, Discus & Tetras",
+    name: "Ornamental Fish",
     image: "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=800&q=80",
     link: "/shop?category=ornamental-fish",
+    icon: Fish,
   },
   {
-    id: "aquarium-plants",
-    name: "Planted Aquascapes",
-    subtitle: "Anubias, Rotala & Mosses",
+    id: "aquatic-plants",
+    name: "Aquatic Plants",
     image: "https://images.unsplash.com/photo-1584282479905-24d1933a32dc?auto=format&fit=crop&w=800&q=80",
     link: "/shop?category=aquarium-plants",
+    icon: Leaf,
   },
   {
-    id: "filters",
-    name: "Canister Filters & Tech",
-    subtitle: "Sunsun, Wavemakers & Heaters",
+    id: "aquariums-setup",
+    name: "Aquariums & Setup",
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?auto=format&fit=crop&w=800&q=80",
     link: "/shop?category=filters",
+    icon: Box,
   },
   {
-    id: "turtles",
-    name: "Turtles & Amphibians",
-    subtitle: "Red-Eared Sliders & Exotic Pets",
-    image: "https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?auto=format&fit=crop&w=800&q=80",
-    link: "/shop?category=turtles",
-  },
-  {
-    id: "fish-food",
-    name: "Nutrition & Fish Food",
-    subtitle: "Color Pellets & Spirulina",
+    id: "food-care-products",
+    name: "Food & Care Products",
     image: "https://images.unsplash.com/photo-1520302630591-fd1c66edc19d?auto=format&fit=crop&w=800&q=80",
     link: "/shop?category=fish-food",
+    icon: FlaskConical,
   },
 ];
 
 const Index = () => {
-  const { adminProducts, isLoading } = useAdmin();
-  const navigate = useNavigate();
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const { adminProducts } = useAdmin();
 
-  const slide = heroSlides[currentSlide];
-
-  // Pick top products
-  const products = adminProducts && adminProducts.length > 0 ? adminProducts : fallbackProducts;
-  const featuredProducts = products.slice(0, 6);
+  // Prefer the 4 reference featured products or top items
+  const allProducts = adminProducts && adminProducts.length > 0 ? adminProducts : fallbackProducts;
+  
+  // Find or slice the 4 featured products
+  const featuredProducts = [
+    allProducts.find((p) => p.name === "Guppy") || allProducts[0],
+    allProducts.find((p) => p.name === "Neon Tetra") || allProducts[1],
+    allProducts.find((p) => p.name === "Cherry Shrimp") || allProducts[2],
+    allProducts.find((p) => p.name === "Betta Fish") || allProducts[3],
+  ].filter(Boolean);
 
   useSEO({
-    title: "CBR AQUA CULTURE — Rare Fish, Reef-Clean Water, Done Right",
-    description: "CBR AQUA CULTURE curates ornamental fish, koi, planted aquascapes, terrariums, and pro-grade aquarium hardware delivered with a live-arrival promise.",
+    title: "CBR AQUA CULTURE — Beauty of Aquatic Life",
+    description: "Premium ornamental fish, lush aquatic plants and everything you need for a thriving aquarium.",
     path: "/",
   });
 
   return (
     <Layout noPaddingTop>
-      {/* Hero Section (Recreated from Screenshot 2) */}
-      <section className="relative min-h-[90vh] md:min-h-screen flex items-center overflow-hidden bg-[#070e15]">
-        {/* Aquarium Background Image */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src={slide.image}
-            alt="Planted nature aquarium"
-            className="w-full h-full object-cover transition-all duration-700 brightness-[0.78]"
-          />
-          {/* Deep dark gradient overlays to guarantee text legibility */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#070e15] via-[#070e15]/80 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070e15] via-transparent to-[#070e15]/40" />
-        </div>
+      <div className="relative overflow-hidden bg-gradient-to-b from-sky-50/70 via-sky-100/30 to-white dark:from-[#070b13] dark:via-[#0a1220] dark:to-[#070b13] pt-24 sm:pt-28 pb-16 transition-colors duration-300">
+        
+        {/* Subtle Decorative Floating Bubbles (Matching Template) */}
+        <div className="absolute top-24 right-1/4 w-7 h-7 rounded-full border border-sky-300/50 dark:border-sky-500/30 pointer-events-none animate-pulse" />
+        <div className="absolute top-36 right-1/3 w-4 h-4 rounded-full border border-sky-300/40 dark:border-sky-500/20 pointer-events-none" />
+        <div className="absolute top-48 right-1/4 w-10 h-10 rounded-full border border-sky-300/30 dark:border-sky-500/20 pointer-events-none" />
 
-        {/* Hero Content Container */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 md:pt-36 md:pb-24 w-full">
-          <div className="max-w-2xl">
-            {/* Pill Tag (Matches Screenshot 2) */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 mb-6 backdrop-blur-md shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{slide.tag}</span>
-            </div>
+        {/* 1. HERO SECTION (Matches Reference Template) */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            
+            {/* Left Content Column */}
+            <div className="lg:col-span-6 z-10">
+              {/* Tagline / Subtitle */}
+              <div className="flex items-center gap-2 mb-4">
+                <span className="text-xs sm:text-sm font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+                  BRING HOME THE
+                </span>
+                <span className="h-[1px] w-12 bg-slate-400 dark:bg-slate-600" />
+              </div>
 
-            {/* Headline with Cyan Highlight (Matches Screenshot 2) */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.1] mb-5">
-              {slide.h1Part1}
-              <span className="text-[#00c8f8]">{slide.h1Highlight}</span>
-              <br />
-              {slide.h1Part2}
-            </h1>
+              {/* Main Headline */}
+              <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#0a2540] dark:text-white leading-[1.1] mb-6">
+                Beauty of{" "}
+                <span className="italic text-sky-600 dark:text-sky-400 font-serif block sm:inline">
+                  Aquatic Life
+                </span>
+              </h1>
 
-            {/* Subtitle */}
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl mb-8 font-normal">
-              {slide.subtitle}
-            </p>
+              {/* Description */}
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-lg mb-8">
+                Premium ornamental fish, lush aquatic plants and everything you need for a thriving aquarium.
+              </p>
 
-            {/* CTA Buttons Row (Matches Screenshot 2) */}
-            <div className="flex flex-wrap items-center gap-3.5 sm:gap-4 mb-12">
+              {/* Amber / Gold CTA Button */}
               <Link
                 to="/shop"
-                className="bg-[#00c8f8] hover:bg-cyan-300 active:scale-95 text-slate-950 font-bold px-7 py-3 rounded-full text-sm inline-flex items-center gap-2 transition-all shadow-lg shadow-cyan-500/25"
+                className="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-[#f59e0b] hover:bg-[#d97706] text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 transition-all duration-300 hover:gap-4 hover:shadow-amber-500/35"
               >
-                <span>Shop now</span>
+                <span>Explore Our Collection</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
-
-              <button
-                type="button"
-                onClick={() => {
-                  window.open(
-                    "https://wa.me/919481816563?text=Hello%20CBR%20AQUA%20team,%20I%20would%20like%20to%20chat%20with%20an%20aquarist%20expert.",
-                    "_blank"
-                  );
-                }}
-                className="bg-[#0e1c2a]/80 hover:bg-[#14283c] border border-slate-700/80 hover:border-cyan-400/60 text-white font-medium px-6 py-3 rounded-full text-sm inline-flex items-center gap-2 backdrop-blur-sm transition-all"
-              >
-                <MessageSquare className="w-4 h-4 text-cyan-400" />
-                <span>Chat with an expert</span>
-              </button>
             </div>
 
-            {/* Metrics / Stats Row (Matches Screenshot 2) */}
-            <div className="flex items-center gap-8 sm:gap-12 pt-6 border-t border-slate-800/80">
-              <div>
-                <span className="text-2xl sm:text-3xl font-extrabold text-white block leading-tight">
-                  500+
-                </span>
-                <span className="text-[10px] font-bold tracking-[0.2em] text-slate-400 uppercase">
-                  SPECIES
-                </span>
-              </div>
-              <div className="w-[1px] h-8 bg-slate-800" />
-              <div>
-                <span className="text-2xl sm:text-3xl font-extrabold text-white block leading-tight">
-                  7 yrs
-                </span>
-                <span className="text-[10px] font-bold tracking-[0.2em] text-slate-400 uppercase">
-                  IN BUSINESS
-                </span>
-              </div>
-              <div className="w-[1px] h-8 bg-slate-800" />
-              <div>
-                <span className="text-2xl sm:text-3xl font-extrabold text-[#00c8f8] block leading-tight">
-                  4.9★
-                </span>
-                <span className="text-[10px] font-bold tracking-[0.2em] text-slate-400 uppercase">
-                  RATED
-                </span>
+            {/* Right Visual: Organic Teardrop Frame with Royal Blue Betta & Greenery */}
+            <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
+              {/* Water wave backdrop accents */}
+              <div className="absolute -inset-4 bg-gradient-to-tr from-sky-200/50 via-sky-100/40 to-transparent dark:from-sky-900/20 dark:via-sky-800/10 rounded-full blur-2xl pointer-events-none" />
+
+              {/* Floating Bubbles near visual */}
+              <div className="absolute -top-6 left-12 w-6 h-6 rounded-full border border-sky-400/50 dark:border-sky-400/30 pointer-events-none" />
+              <div className="absolute top-4 left-6 w-3 h-3 rounded-full border border-sky-400/40 dark:border-sky-400/20 pointer-events-none" />
+              <div className="absolute -bottom-4 right-16 w-8 h-8 rounded-full border border-sky-400/40 dark:border-sky-400/20 pointer-events-none" />
+
+              {/* Teardrop / Curved Masked Aquarium Visual (Matches Reference Screenshot) */}
+              <div className="relative w-full max-w-[500px] aspect-[4/3] sm:aspect-[1.15/1] rounded-[2.5rem] sm:rounded-[3.5rem] overflow-hidden shadow-2xl border-4 border-white/80 dark:border-slate-800/80 bg-sky-900 group">
+                <img
+                  src="https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=1200&q=85"
+                  alt="Vibrant Blue Betta fish in lush planted aquarium"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0a2540]/30 via-transparent to-transparent pointer-events-none" />
               </div>
             </div>
+
           </div>
-        </div>
+        </section>
 
-        {/* Carousel Slider Dot Indicators */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
-          {heroSlides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrentSlide(i)}
-              className={`transition-all rounded-full ${
-                currentSlide === i
-                  ? "w-7 h-2 bg-[#00c8f8]"
-                  : "w-2 h-2 bg-slate-600 hover:bg-slate-400"
-              }`}
-              aria-label={`Go to slide ${i + 1}`}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* Featured Categories Section (Recreated from Screenshot 2) */}
-      <section className="py-14 sm:py-20 bg-[#070e15] border-t border-[#172838]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header Row */}
-          <div className="flex items-end justify-between mb-8 sm:mb-10">
-            <div>
-              <span className="text-[10px] font-extrabold text-cyan-400 tracking-[0.25em] uppercase block mb-1">
-                EXPLORE
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                Featured categories
-              </h2>
-            </div>
-            <Link
-              to="/shop"
-              className="text-xs sm:text-sm font-semibold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>View all</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {/* Categories Grid (Matches Screenshot 2) */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-            {categoryCards.map((cat) => (
-              <Link
-                key={cat.id}
-                to={cat.link}
-                className="group relative rounded-2xl bg-[#0c1622] border border-[#172838] overflow-hidden hover:border-cyan-500/50 hover:shadow-xl hover:shadow-cyan-950/20 transition-all duration-300 flex flex-col"
-              >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-[#070e15]">
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                </div>
-                <div className="p-3.5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors line-clamp-1">
-                      {cat.name}
-                    </h3>
-                    <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">
-                      {cat.subtitle}
-                    </p>
-                  </div>
-                  <span className="text-[11px] font-semibold text-cyan-400 mt-2.5 inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    Explore items →
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Products Section (Matches Screenshot 1 Grid) */}
-      <section className="py-14 sm:py-20 bg-[#0a121c] border-t border-[#172838]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-8 sm:mb-10">
-            <div>
-              <span className="text-[10px] font-extrabold text-cyan-400 tracking-[0.25em] uppercase block mb-1">
-                TOP PICKS
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                Trending in stock
-              </h2>
-            </div>
-            <Link
-              to="/shop"
-              className="text-xs sm:text-sm font-semibold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>Explore full shop</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {featuredProducts.map((p) => (
-              <ShopProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Why CBR AQUA CULTURE Trust Section */}
-      <section className="py-16 sm:py-24 bg-[#070e15] border-t border-[#172838]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-[10px] font-extrabold text-cyan-400 tracking-[0.25em] uppercase block mb-1">
-              THE CBR PROMISE
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-3">
-              Aquarists first, sellers second
+        {/* 2. SHOP BY CATEGORY SECTION */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+          {/* Section Header with Side Accents */}
+          <div className="flex items-center justify-center gap-4 mb-10">
+            <span className="h-[1px] w-12 sm:w-20 bg-slate-300 dark:bg-slate-700" />
+            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#0a2540] dark:text-white tracking-tight">
+              Shop by Category
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Every live animal and planted piece is handled with biological precision so your tank stays healthy, balanced, and stunning.
-            </p>
+            <span className="h-[1px] w-12 sm:w-20 bg-slate-300 dark:bg-slate-700" />
           </div>
 
+          {/* Categories Grid (4 items matching reference) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-5 rounded-2xl bg-[#0c1622] border border-[#172838]">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <h3 className="text-sm font-bold text-white mb-1.5">100% Live Arrival Guarantee</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Oxygen-boosted medical transport bags inside temperature-regulated thermocol boxes with 48h thermal heat/ice packs.
-              </p>
-            </div>
+            {categoryCards.map((category) => {
+              const Icon = category.icon;
+              return (
+                <Link
+                  key={category.id}
+                  to={category.link}
+                  className="group rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 p-2.5 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col hover:-translate-y-1.5"
+                >
+                  {/* Category Image */}
+                  <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-sky-50 dark:bg-slate-900">
+                    <img
+                      src={category.image}
+                      alt={category.name}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-108"
+                      loading="lazy"
+                    />
+                  </div>
 
-            <div className="p-5 rounded-2xl bg-[#0c1622] border border-[#172838]">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4">
-                <HeartHandshake className="w-5 h-5" />
-              </div>
-              <h3 className="text-sm font-bold text-white mb-1.5">14-Day Quarantine</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Every fish undergoes prophylactic treatment and behavioral observation before dispatch to guarantee parasite-free delivery.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-[#0c1622] border border-[#172838]">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4">
-                <Droplets className="w-5 h-5" />
-              </div>
-              <h3 className="text-sm font-bold text-white mb-1.5">Custom Aquascapes</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Turnkey Iwagumi and Nature Aquarium layouts custom built for homes, offices, and luxury spaces.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-[#0c1622] border border-[#172838]">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4">
-                <Truck className="w-5 h-5" />
-              </div>
-              <h3 className="text-sm font-bold text-white mb-1.5">Pan-India Express</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Fast air-express priority transit ensuring livestock spends the minimum possible hours in transit.
-              </p>
-            </div>
+                  {/* Bottom Rounded Pill Banner */}
+                  <div className="mt-3 px-3 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 flex items-center justify-between group-hover:bg-sky-50 dark:group-hover:bg-sky-950/40 transition-colors">
+                    <div className="flex items-center gap-2">
+                      <Icon className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                      <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                        {category.name}
+                      </span>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 group-hover:translate-x-1 transition-all" />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* 3. ABOUT BANNER / COMMUNITY SECTION */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            
+            {/* Left Column: Glass Rimless Nature Aquarium Tank */}
+            <div className="lg:col-span-6">
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/80 dark:border-slate-800 bg-sky-950 group">
+                <img
+                  src="https://images.unsplash.com/photo-1546026423-cc4642628d2b?auto=format&fit=crop&w=1200&q=85"
+                  alt="Rimless nature planted aquarium tank with schooling tetras"
+                  className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+            </div>
+
+            {/* Right Column: About Content */}
+            <div className="lg:col-span-6 relative">
+              {/* Floating bubbles */}
+              <div className="absolute -top-10 right-6 w-7 h-7 rounded-full border border-sky-300/50 dark:border-sky-500/30 pointer-events-none" />
+              <div className="absolute -top-2 right-16 w-4 h-4 rounded-full border border-sky-300/40 dark:border-sky-500/20 pointer-events-none" />
+
+              {/* Label */}
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-xs sm:text-sm font-bold tracking-wider text-sky-600 dark:text-sky-400 uppercase">
+                  ABOUT CBR AQUA CULTURE
+                </span>
+                <span className="h-[1px] w-12 bg-sky-600 dark:bg-sky-400" />
+              </div>
+
+              {/* Title */}
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#0a2540] dark:text-white leading-[1.2] mb-5">
+                More than an Aquarium Shop, we are a community for aquarium lovers.
+              </h2>
+
+              {/* Description */}
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+                Discover the joy of aquatic life with our premium products, expert advice and a passion for nature.
+              </p>
+
+              {/* Outlined Pill Button */}
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full border-2 border-[#0a2540] dark:border-sky-400 text-[#0a2540] dark:text-sky-400 hover:bg-[#0a2540] hover:text-white dark:hover:bg-sky-400 dark:hover:text-slate-950 font-semibold text-sm transition-all duration-300 hover:gap-3"
+              >
+                <span>Know More About Us</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+          </div>
+        </section>
+
+        {/* 4. FEATURED PRODUCTS SECTION */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+          {/* Section Header with Side Accents */}
+          <div className="flex items-center justify-center gap-4 mb-10">
+            <span className="h-[1px] w-12 sm:w-20 bg-slate-300 dark:bg-slate-700" />
+            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#0a2540] dark:text-white tracking-tight">
+              Featured Products
+            </h2>
+            <span className="h-[1px] w-12 sm:w-20 bg-slate-300 dark:bg-slate-700" />
+          </div>
+
+          {/* 4 Product Cards Grid (Matching Guppy, Neon Tetra, Cherry Shrimp, Betta Fish in reference) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featuredProducts.map((product) => (
+              <ShopProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+
+        {/* 5. CALL TO ACTION BANNER (Bottom Floating Ribbon) */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+          <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-sky-100 via-sky-200 to-sky-100 dark:from-[#0c243b] dark:via-[#11314f] dark:to-[#0c243b] border border-sky-200/80 dark:border-sky-800/40 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+            
+            {/* Left: Leaf Motif & Callout */}
+            <div className="flex items-center gap-4 text-center md:text-left">
+              <div className="w-12 h-12 rounded-2xl bg-white/70 dark:bg-slate-800/80 border border-sky-200 dark:border-sky-700 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0 shadow-sm">
+                <Leaf className="w-6 h-6 stroke-[1.8]" />
+              </div>
+              <div>
+                <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block">
+                  Let's create your
+                </span>
+                <span className="font-serif italic text-xl sm:text-2xl font-bold text-[#0a2540] dark:text-sky-300 leading-tight">
+                  own underwater paradise!
+                </span>
+              </div>
+            </div>
+
+            {/* Vertical Divider */}
+            <div className="hidden md:block h-12 w-[1px] bg-sky-300/70 dark:bg-sky-700/50" />
+
+            {/* Middle: WhatsApp Chat Action */}
+            <a
+              href="https://wa.me/919876543210"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 group"
+            >
+              <div className="w-12 h-12 rounded-full bg-[#25d366] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
+                <MessageSquare className="w-6 h-6 fill-current" />
+              </div>
+              <div className="text-left">
+                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white block group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  Chat with us
+                </span>
+                <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 block">
+                  for queries &amp; orders
+                </span>
+              </div>
+            </a>
+
+            {/* Right: Visit Store Button */}
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#0a2540] hover:bg-[#06182a] dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-semibold text-sm shadow-md transition-all duration-300 hover:gap-3 shrink-0"
+            >
+              <span>Visit Our Store</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+          </div>
+        </section>
+
+      </div>
     </Layout>
   );
 };

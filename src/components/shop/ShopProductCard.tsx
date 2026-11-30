@@ -1,24 +1,25 @@
-import { Link, useNavigate } from "react-router-dom";
-import { Search, ShoppingBag, Check } from "lucide-react";
-import { Product } from "@/data/products";
 import { useState } from "react";
-import { formatPrice } from "@/lib/price";
+import { Link } from "react-router-dom";
+import { ShoppingCart, Check } from "lucide-react";
+import { Product } from "@/data/products";
 import { useCart } from "@/components/cart/CartContext";
 import { toast } from "sonner";
 
 interface ShopProductCardProps {
   product: Product;
-  onQuickView?: (product: Product) => void;
+  unitLabel?: string;
 }
 
-const ShopProductCard = ({ product, onQuickView }: ShopProductCardProps) => {
-  const navigate = useNavigate();
-  const { addItem } = useCart();
+const ShopProductCard = ({ product, unitLabel }: ShopProductCardProps) => {
+  const { addItem, setIsOpen } = useCart();
   const [added, setAdded] = useState(false);
 
   const primaryColor = product.colors?.[0];
   const image = primaryColor?.image || "https://images.unsplash.com/photo-1520302630591-fd1c66edc19d?auto=format&fit=crop&w=800&q=80";
-  const stockCount = product.stock || 25;
+
+  // Check if quantity unit is in details or fallback to "/ pair" for live fish
+  const detailUnit = product.details?.find((d) => d.label === "Quantity")?.value;
+  const displayPriceLabel = detailUnit || `₹ ${product.price}${unitLabel ? ` / ${unitLabel}` : ""}`;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -34,102 +35,63 @@ const ShopProductCard = ({ product, onQuickView }: ShopProductCardProps) => {
     });
 
     setAdded(true);
-    toast.success(`Added ${product.name} to cart`);
-    setTimeout(() => setAdded(false), 1500);
-  };
-
-  const handleQuickViewClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (onQuickView) {
-      onQuickView(product);
-    } else {
-      navigate(`/product/${product.slug}`);
-    }
+    toast.success(`Added ${product.name} to cart!`);
+    setTimeout(() => setAdded(false), 1400);
   };
 
   return (
-    <div className="group rounded-2xl bg-[#0c1622] border border-[#172838] p-3 hover:border-cyan-500/40 hover:shadow-xl hover:shadow-cyan-950/20 transition-all duration-300 flex flex-col justify-between">
-      <div>
-        {/* Product Image Container */}
-        <Link
-          to={`/product/${product.slug}`}
-          className="relative block w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#070e15]"
-        >
-          <img
-            src={image}
-            alt={product.name}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            loading="lazy"
-          />
+    <div className="group rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 p-2.5 sm:p-3 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between hover:-translate-y-1">
+      {/* Product Image Link */}
+      <Link
+        to={`/product/${product.slug}`}
+        className="relative block w-full aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-sky-50 dark:bg-slate-900"
+      >
+        <img
+          src={image}
+          alt={product.name}
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          loading="lazy"
+        />
 
-          {/* Featured Pill Badge (Matches Screenshot) */}
-          {product.featured && (
-            <span className="absolute top-2.5 left-2.5 bg-[#00c8f8] text-slate-950 text-[9px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-md">
-              FEATURED
-            </span>
-          )}
+        {product.isNew && (
+          <span className="absolute top-2.5 left-2.5 bg-sky-500/90 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shadow-sm backdrop-blur-xs">
+            NEW
+          </span>
+        )}
+      </Link>
 
-          {product.isNew && !product.featured && (
-            <span className="absolute top-2.5 left-2.5 bg-emerald-400 text-slate-950 text-[9px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-md">
-              NEW
-            </span>
-          )}
-        </Link>
-
-        {/* Product Info */}
-        <div className="mt-3">
+      {/* Card Info & Action Button */}
+      <div className="mt-3 px-1 flex items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">
           <Link
             to={`/product/${product.slug}`}
-            className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors line-clamp-1 block"
+            className="text-sm sm:text-base font-semibold text-slate-800 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors truncate block"
             title={product.name}
           >
             {product.name}
           </Link>
-
-          {/* Price & Stock Row (Matches Screenshot: e.g. "₹490 60 in stock") */}
-          <div className="flex items-center gap-2 mt-1">
-            <span className="text-sm sm:text-base font-bold text-white">
-              {formatPrice(product.price)}
-            </span>
-            <span className="text-[11px] sm:text-xs text-slate-400 font-normal">
-              {stockCount} in stock
-            </span>
-          </div>
+          <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-0.5">
+            {displayPriceLabel}
+          </p>
         </div>
-      </div>
 
-      {/* Action Buttons Row (Matches Screenshot) */}
-      <div className="mt-3.5 flex items-center gap-2">
+        {/* Circular Add to Cart Button (Matches Reference Template) */}
         <button
           type="button"
           onClick={handleAddToCart}
-          className={`flex-1 h-9 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm ${
+          className={`shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all duration-200 ${
             added
-              ? "bg-[#00d796] text-slate-950"
-              : "bg-[#00c8f8] hover:bg-cyan-300 text-slate-950 active:scale-95 shadow-cyan-500/10"
+              ? "bg-emerald-600 text-white scale-110"
+              : "bg-[#0c2b48] hover:bg-[#06182a] dark:bg-sky-600 dark:hover:bg-sky-500 text-white shadow-sm hover:scale-105"
           }`}
           aria-label={`Add ${product.name} to cart`}
+          title="Add to Cart"
         >
           {added ? (
-            <>
-              <Check className="w-3.5 h-3.5 stroke-[3]" /> Added
-            </>
+            <Check className="w-4 h-4 stroke-[2.5]" />
           ) : (
-            <>
-              <ShoppingBag className="w-3.5 h-3.5" /> Add
-            </>
+            <ShoppingCart className="w-4 h-4" />
           )}
-        </button>
-
-        {/* Quick View Button (Magnifying glass in rounded dark pill) */}
-        <button
-          type="button"
-          onClick={handleQuickViewClick}
-          className="w-9 h-9 rounded-full bg-[#111e2c] border border-[#1d3347] hover:border-cyan-400 text-slate-300 hover:text-cyan-300 flex items-center justify-center transition-colors shrink-0"
-          aria-label={`View ${product.name} details`}
-        >
-          <Search className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>
