@@ -135,22 +135,23 @@ const About = () => {
   return (
     <Layout>
       {/* Hero */}
-      <div className="relative h-[45vh] md:h-[55vh] overflow-hidden bg-[#070e15]">
+      <div className="relative h-[42vh] md:h-[52vh] overflow-hidden bg-slate-950">
         <img
           src="https://images.unsplash.com/photo-1520302630591-fd1c66edc19d?auto=format&fit=crop&w=1920&q=80"
           alt="CBR AQUA facility"
-          className="w-full h-full object-cover brightness-[0.7]"
+          className="w-full h-full object-cover brightness-[0.82]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
-        <div className="absolute inset-0 flex items-center justify-center text-center px-4">
-          <div>
-            <span className="text-[11px] font-bold text-sky-600 dark:text-cyan-400 tracking-[0.25em] uppercase block mb-2">
+        {/* Uniform clear dark scrim for perfect contrast in both light & dark mode without washing out the image */}
+        <div className="absolute inset-0 bg-slate-950/40" />
+        <div className="absolute inset-0 flex items-center justify-center text-center px-4 z-10">
+          <div className="max-w-2xl mx-auto">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-sky-500/20 backdrop-blur-md border border-sky-400/40 text-[11px] font-bold text-sky-300 tracking-[0.25em] uppercase mb-3 shadow-sm">
               OUR JOURNEY &amp; VALUES
             </span>
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white font-serif drop-shadow-sm">
+            <h1 className="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white font-serif drop-shadow-md">
               CBR AQUA CULTURE
             </h1>
-            <p className="mt-3 text-xs md:text-sm text-slate-200 max-w-lg mx-auto font-medium">
+            <p className="mt-3 text-sm md:text-base text-slate-100 max-w-lg mx-auto font-medium drop-shadow">
               Curating high-grade ornamental fish, biosecure quarantines, and premium aquascapes.
             </p>
           </div>
