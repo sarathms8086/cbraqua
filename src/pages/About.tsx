@@ -1,13 +1,14 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import { useSEO } from "@/hooks/use-seo";
+import { apiFetch } from "@/lib/api";
 import {
   ShieldCheck,
   Heart,
   Award,
   ArrowRight,
   Star,
-  CheckCircle2,
   ExternalLink,
   MessageSquare,
   Sparkles,
@@ -37,92 +38,33 @@ const GoogleIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
 const GOOGLE_REVIEWS_URL =
   "https://www.google.com/search?q=CBR+Aqua+Culture&oq=CBR+Aqua+Culture&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIICAEQABgNGB4yDQgCEAAYhgMYgAQYigUyDQgDEAAYhgMYgAQYigUyDQgEEAAYhgMYgAQYigUyBggFEEUYPDIGCAYQRRg8MgYIBxBFGDzSAQgxMTI2ajBqN6gCALACAA&sourceid=chrome&source=chrome.ob&ie=UTF-8";
 
-interface CustomerReview {
+interface LiveGoogleReview {
   id: string;
-  name: string;
-  location: string;
-  timeAgo: string;
+  authorName: string;
+  authorPhotoUrl: string | null;
+  authorUri: string | null;
   rating: number;
-  initials: string;
-  avatarBg: string;
-  review: string;
-  verifiedPurchase: string;
+  relativeTime: string;
+  publishTime: string | null;
+  text: string;
 }
 
-const CUSTOMER_REVIEWS: CustomerReview[] = [
-  {
-    id: "rev-1",
-    name: "Karthik Raja",
-    location: "Bangalore, Karnataka",
-    timeAgo: "1 week ago",
-    rating: 5,
-    initials: "KR",
-    avatarBg: "from-blue-600 to-indigo-600",
-    review:
-      "Ordered a pair of Blue Diamond Discus and tissue-culture plants. Packing was incredible with medical oxygen and insulated thermocol. Fish arrived swimming actively without any signs of stress. Hands down the most reliable aquaculture supplier in Bangalore!",
-    verifiedPurchase: "Live Discus & Aquatic Plants",
-  },
-  {
-    id: "rev-2",
-    name: "Praveen Kumar",
-    location: "Electronic City, Bangalore",
-    timeAgo: "2 weeks ago",
-    rating: 5,
-    initials: "PK",
-    avatarBg: "from-emerald-600 to-teal-600",
-    review:
-      "Bought imported Japanese bloodline Koi and some dwarf shrimp for my planted tank. The team guided me on water parameters and drip acclimation over WhatsApp patiently. Exceptional customer care and top quality livestock.",
-    verifiedPurchase: "Japanese Koi & Shrimp",
-  },
-  {
-    id: "rev-3",
-    name: "Dr. Shalini Menon",
-    location: "Whitefield, Bangalore",
-    timeAgo: "3 weeks ago",
-    rating: 5,
-    initials: "SM",
-    avatarBg: "from-purple-600 to-pink-600",
-    review:
-      "The 100% Live Arrival Guarantee is genuine. I had concerns regarding shipping delicate Neon Tetras, but every single fish arrived in pristine condition. Pure water in bags, zero foul smell, perfectly quarantined.",
-    verifiedPurchase: "Schooling Neon Tetras",
-  },
-  {
-    id: "rev-4",
-    name: "Arun V.",
-    location: "Jayanagar, Bangalore",
-    timeAgo: "1 month ago",
-    rating: 5,
-    initials: "AV",
-    avatarBg: "from-amber-600 to-orange-600",
-    review:
-      "Show-grade Halfmoon Bettas with vibrant coloration and flawless fins. Also got aquascaping driftwood and substrate. Very honest pricing and direct response on WhatsApp. Truly passionate aquarists running this place.",
-    verifiedPurchase: "Halfmoon Betta & Hardscape",
-  },
-  {
-    id: "rev-5",
-    name: "Deepak Nair",
-    location: "Koramangala, Bangalore",
-    timeAgo: "1 month ago",
-    rating: 5,
-    initials: "DN",
-    avatarBg: "from-sky-600 to-cyan-600",
-    review:
-      "Visited their quarantine facility. The biosecurity and UV filtration setups are industry standard. Cleanest aquatic plants without any unwanted snails or algae spores. Highly recommended for nature aquarium hobbyists.",
-    verifiedPurchase: "Tissue Culture Plants & Equipment",
-  },
-  {
-    id: "rev-6",
-    name: "Sanjay Gowda",
-    location: "Indiranagar, Bangalore",
-    timeAgo: "2 months ago",
-    rating: 5,
-    initials: "SG",
-    avatarBg: "from-teal-600 to-emerald-700",
-    review:
-      "Fast same-day delivery in Bangalore with climate packaging. The fish settled into my community tank within hours and started feeding immediately. Will definitely buy all my future livestock here.",
-    verifiedPurchase: "Community Fish Combo Pack",
-  },
-];
+interface GoogleReviewsPayload {
+  configured: boolean;
+  placeName: string | null;
+  rating: number | null;
+  userRatingCount: number;
+  googleMapsUri: string | null;
+  reviews: LiveGoogleReview[];
+  error?: string;
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "G";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 const About = () => {
   useSEO({
@@ -131,6 +73,40 @@ const About = () => {
       "CBR AQUA CULTURE curates rare ornamental fish, imported Japanese koi, nature aquascapes, and professional aquarium supplies with 100% live arrival assurance.",
     path: "/about",
   });
+
+  const [reviewsData, setReviewsData] = useState<GoogleReviewsPayload | null>(null);
+  const [loadingReviews, setLoadingReviews] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch<GoogleReviewsPayload>("/google-reviews")
+      .then((res) => {
+        if (active) setReviewsData(res);
+      })
+      .catch(() => {
+        if (active) {
+          setReviewsData({
+            configured: false,
+            placeName: null,
+            rating: null,
+            userRatingCount: 0,
+            googleMapsUri: null,
+            reviews: [],
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingReviews(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const liveReviews = reviewsData?.reviews ?? [];
+  const mapsOrSearchUrl = reviewsData?.googleMapsUri || GOOGLE_REVIEWS_URL;
+  const overallRating = reviewsData?.rating;
+  const totalCount = reviewsData?.userRatingCount ?? 0;
 
   return (
     <Layout>
@@ -222,7 +198,7 @@ const About = () => {
         </div>
       </div>
 
-      {/* Google Reviews Section */}
+      {/* Live Google Reviews Section */}
       <section className="px-4 md:px-8 py-16 md:py-24 bg-white dark:bg-[#080e14]">
         <div className="max-w-6xl mx-auto">
           {/* Section Header */}
@@ -233,89 +209,181 @@ const About = () => {
                 <span>Google Customer Reviews</span>
               </div>
               <h2 className="text-2xl md:text-4xl font-extrabold font-serif text-slate-900 dark:text-white tracking-tight">
-                Trusted by Aquarists Across India
+                What Our Customers Say on Google
               </h2>
-              <div className="flex items-center gap-2 mt-3">
-                <div className="flex text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                  ))}
+              {overallRating !== null && overallRating !== undefined && (
+                <div className="flex items-center gap-2 mt-3">
+                  <div className="flex text-amber-400">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-4 h-4 ${
+                          i < Math.round(overallRating)
+                            ? "fill-amber-400 text-amber-400"
+                            : "text-slate-300 dark:text-slate-600"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                    {overallRating.toFixed(1)} / 5.0
+                  </span>
+                  {totalCount > 0 && (
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      • Based on {totalCount} Google {totalCount === 1 ? "review" : "reviews"}
+                    </span>
+                  )}
                 </div>
-                <span className="text-sm font-bold text-slate-900 dark:text-white">4.9 / 5.0</span>
-                <span className="text-xs text-slate-500 dark:text-slate-400">• Verified Customer Feedback</span>
-              </div>
+              )}
             </div>
 
             <a
-              href={GOOGLE_REVIEWS_URL}
+              href={mapsOrSearchUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 px-5 py-2.5 rounded-full text-xs font-bold transition-all shadow-sm hover:shadow shrink-0 group"
             >
               <GoogleIcon className="w-4 h-4" />
-              <span>Read on Google</span>
+              <span>View on Google</span>
               <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-white transition-colors" />
             </a>
           </div>
 
-          {/* Reviews Grid (Boxes) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {CUSTOMER_REVIEWS.map((rev) => (
-              <div
-                key={rev.id}
-                className="flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-[#0c1622] border border-slate-200 dark:border-[#1a2d40] shadow-sm hover:shadow-md hover:border-sky-300 dark:hover:border-sky-700/60 transition-all group"
-              >
-                <div>
-                  {/* Reviewer Header */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-full bg-gradient-to-tr ${rev.avatarBg} text-white flex items-center justify-center font-bold text-xs shadow-sm`}
-                      >
-                        {rev.initials}
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
-                          {rev.name}
-                        </h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{rev.location}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/40">
-                      <CheckCircle2 className="w-3 h-3 shrink-0" />
-                      <span>Verified</span>
+          {/* Loading Skeleton */}
+          {loadingReviews ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[...Array(3)].map((_, idx) => (
+                <div
+                  key={idx}
+                  className="p-6 rounded-2xl bg-white dark:bg-[#0c1622] border border-slate-200 dark:border-[#1a2d40] animate-pulse space-y-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-800" />
+                    <div className="space-y-2 flex-1">
+                      <div className="h-3.5 w-28 bg-slate-200 dark:bg-slate-800 rounded" />
+                      <div className="h-2.5 w-20 bg-slate-200 dark:bg-slate-800 rounded" />
                     </div>
                   </div>
+                  <div className="h-3 w-24 bg-slate-200 dark:bg-slate-800 rounded" />
+                  <div className="space-y-2">
+                    <div className="h-3 w-full bg-slate-200 dark:bg-slate-800 rounded" />
+                    <div className="h-3 w-5/6 bg-slate-200 dark:bg-slate-800 rounded" />
+                    <div className="h-3 w-2/3 bg-slate-200 dark:bg-slate-800 rounded" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : liveReviews.length > 0 ? (
+            /* Real Fetched Google Reviews Grid */
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {liveReviews.map((rev) => (
+                <div
+                  key={rev.id}
+                  className="flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-[#0c1622] border border-slate-200 dark:border-[#1a2d40] shadow-sm hover:shadow-md hover:border-sky-300 dark:hover:border-sky-700/60 transition-all"
+                >
+                  <div>
+                    {/* Reviewer Header */}
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {rev.authorPhotoUrl ? (
+                          <img
+                            src={rev.authorPhotoUrl}
+                            alt={rev.authorName}
+                            referrerPolicy="no-referrer"
+                            className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-sky-600 to-cyan-600 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+                            {getInitials(rev.authorName)}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          {rev.authorUri ? (
+                            <a
+                              href={rev.authorUri}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sm font-bold text-slate-900 dark:text-white leading-tight hover:text-sky-600 dark:hover:text-sky-400 transition-colors truncate block"
+                            >
+                              {rev.authorName}
+                            </a>
+                          ) : (
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
+                              {rev.authorName}
+                            </h4>
+                          )}
+                          {rev.relativeTime && (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {rev.relativeTime}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
 
-                  {/* Stars + Time */}
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex text-amber-400">
-                      {[...Array(rev.rating)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                    {/* Stars */}
+                    <div className="flex text-amber-400 mb-3">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-3.5 h-3.5 ${
+                            i < rev.rating
+                              ? "fill-amber-400 text-amber-400"
+                              : "text-slate-300 dark:text-slate-600"
+                          }`}
+                        />
                       ))}
                     </div>
-                    <span className="text-[11px] text-slate-400">{rev.timeAgo}</span>
+
+                    {/* Review Text */}
+                    {rev.text ? (
+                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-4">
+                        {rev.text}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-slate-400 italic mb-4">
+                        Rated {rev.rating} out of 5 stars on Google.
+                      </p>
+                    )}
                   </div>
 
-                  {/* Review Text */}
-                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic mb-4">
-                    "{rev.review}"
-                  </p>
-                </div>
-
-                {/* Footer of Card */}
-                <div className="pt-3 border-t border-slate-100 dark:border-[#182736] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                  <span className="truncate max-w-[180px] font-medium text-sky-700 dark:text-sky-400">
-                    {rev.verifiedPurchase}
-                  </span>
-                  <div className="flex items-center gap-1 shrink-0 text-slate-400">
-                    <GoogleIcon className="w-3 h-3" />
-                    <span>Google Review</span>
+                  {/* Footer of Card */}
+                  <div className="pt-3 border-t border-slate-100 dark:border-[#182736] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="font-medium text-sky-700 dark:text-sky-400">
+                      Posted on Google
+                    </span>
+                    <div className="flex items-center gap-1 shrink-0 text-slate-400">
+                      <GoogleIcon className="w-3 h-3" />
+                      <span>Google Review</span>
+                    </div>
                   </div>
                 </div>
+              ))}
+            </div>
+          ) : (
+            /* Honest Google Fallback Box (when live API isn't configured or returns no text reviews yet) */
+            <div className="p-8 rounded-2xl bg-slate-50 dark:bg-[#0c1622] border border-slate-200 dark:border-[#1a2d40] text-center max-w-2xl mx-auto">
+              <div className="w-12 h-12 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center mx-auto mb-4 shadow-sm">
+                <GoogleIcon className="w-6 h-6" />
               </div>
-            ))}
-          </div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                See Our Latest Verified Reviews on Google
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+                Read genuine customer experiences, aquarium setup photos, and live feedback directly on our official Google Business listing.
+              </p>
+              <a
+                href={mapsOrSearchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
+              >
+                <GoogleIcon className="w-4 h-4" />
+                <span>Open Google Reviews</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          )}
 
           {/* Action Row */}
           <div className="mt-12 text-center flex flex-wrap items-center justify-center gap-4">

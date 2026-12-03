@@ -15,6 +15,7 @@ import sharp from "sharp";
 import { getUploadDir } from "./upload-paths";
 import { getRazorpayConfig } from "./razorpay-config";
 import { sendContactEmail, sendOrderNotification, sendCustomerConfirmation, isMailConfigured } from "./mailer";
+import { getGoogleReviews } from "./google-reviews";
 
 const prisma = new PrismaClient();
 const app = express();
@@ -512,6 +513,18 @@ app.post("/api/contact", async (req, res) => {
   } catch (e) {
     console.error("Contact email failed:", e);
     res.status(502).json({ error: "Could not send message", fallback: true });
+  }
+});
+
+// --- GOOGLE REVIEWS ---
+app.get("/api/google-reviews", async (req, res) => {
+  try {
+    const refresh = req.query.refresh === "1" || req.query.refresh === "true";
+    const data = await getGoogleReviews(refresh);
+    res.json(data);
+  } catch (error) {
+    console.error("Failed to load Google reviews:", error);
+    res.status(500).json({ error: "Failed to load Google reviews" });
   }
 });
 
