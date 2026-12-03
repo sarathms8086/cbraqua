@@ -33,6 +33,7 @@ export default defineConfig({
           "vendor-ui": ["@radix-ui/react-dialog", "@radix-ui/react-tabs", "@radix-ui/react-toast", "@radix-ui/react-tooltip", "@radix-ui/react-select", "@radix-ui/react-checkbox", "@radix-ui/react-label", "@radix-ui/react-slot"],
           "vendor-motion": ["framer-motion"],
           "vendor-query": ["@tanstack/react-query"],
+          "vendor-firebase": ["firebase/app", "firebase/auth", "firebase/analytics"],
         },
       },
     },

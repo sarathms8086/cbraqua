@@ -529,14 +529,99 @@ app.get("/api/google-reviews", async (req, res) => {
 });
 
 // --- AUTH ---
+const FIREBASE_WEB_API_KEY =
+  process.env.FIREBASE_WEB_API_KEY ||
+  process.env.VITE_FIREBASE_API_KEY ||
+  "AIzaSyADtHImkACxl94pydBlPDglN3PI2N8ODVw";
+
+function sanitizeUser(user: any) {
+  if (!user) return user;
+  const { password: _removed, ...rest } = user;
+  return rest;
+}
+
+app.post("/api/auth/firebase-sync", async (req, res) => {
+  const { idToken, firstName, lastName } = req.body || {};
+  if (!idToken || typeof idToken !== "string") {
+    return res.status(400).json({ error: "Firebase ID token is required." });
+  }
+
+  try {
+    const lookupRes = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(
+        FIREBASE_WEB_API_KEY
+      )}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+
+    if (!lookupRes.ok) {
+      return res.status(401).json({ error: "Invalid or expired Firebase session." });
+    }
+
+    const lookupData: any = await lookupRes.json();
+    const fbUser = lookupData?.users?.[0];
+    const email = (fbUser?.email || "").trim().toLowerCase();
+    if (!email) {
+      return res.status(400).json({ error: "Firebase account does not include an email address." });
+    }
+
+    const displayParts = String(fbUser?.displayName || "").trim().split(/\s+/).filter(Boolean);
+    const resolvedFirst =
+      String(firstName || "").trim() || displayParts[0] || email.split("@")[0] || "Customer";
+    const resolvedLast = String(lastName || "").trim() || displayParts.slice(1).join(" ") || "";
+
+    let user = await prisma.user.findUnique({
+      where: { email },
+      include: { addresses: true },
+    });
+
+    if (!user) {
+      user = await prisma.user.create({
+        data: {
+          email,
+          password: `firebase:${crypto.randomBytes(24).toString("hex")}`,
+          firstName: resolvedFirst,
+          lastName: resolvedLast,
+        },
+        include: { addresses: true },
+      });
+    } else if (
+      (firstName || lastName) &&
+      (!user.firstName || user.firstName === email.split("@")[0])
+    ) {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          firstName: resolvedFirst,
+          lastName: resolvedLast || user.lastName,
+        },
+        include: { addresses: true },
+      });
+    }
+
+    res.json({
+      ...sanitizeUser(user),
+      avatar: fbUser?.photoUrl || undefined,
+      emailVerified: Boolean(fbUser?.emailVerified),
+    });
+  } catch (err) {
+    console.error("Firebase auth sync error:", err);
+    res.status(500).json({ error: "Failed to sync Firebase user." });
+  }
+});
+
 app.post("/api/auth/signup", async (req, res) => {
   const { email, password, firstName, lastName } = req.body;
   try {
     const user = await prisma.user.create({
-      data: { email, password, firstName, lastName },
+      data: { email: String(email || "").trim().toLowerCase(), password, firstName, lastName },
       include: { addresses: true }
     });
-    res.json(user);
+    res.json(sanitizeUser(user));
   } catch (err) {
     res.status(400).json({ error: "User already exists" });
   }
@@ -545,13 +630,13 @@ app.post("/api/auth/signup", async (req, res) => {
 app.post("/api/auth/login", async (req, res) => {
   const { email, password } = req.body;
   const user = await prisma.user.findUnique({
-    where: { email },
+    where: { email: String(email || "").trim().toLowerCase() },
     include: { addresses: true }
   });
   if (!user || user.password !== password) {
     return res.status(401).json({ error: "Invalid credentials" });
   }
-  res.json(user);
+  res.json(sanitizeUser(user));
 });
 
 app.put("/api/auth/profile", async (req, res) => {

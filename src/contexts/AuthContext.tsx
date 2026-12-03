@@ -1,4 +1,16 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, useRef } from "react";
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  sendPasswordResetEmail,
+  sendEmailVerification,
+  updateProfile as updateFirebaseProfile,
+  User as FirebaseUser,
+} from "firebase/auth";
+import { auth, googleProvider, analyticsPromise } from "@/lib/firebase";
 import { api } from "@/lib/api";
 
 export interface UserProfile {
@@ -7,6 +19,7 @@ export interface UserProfile {
   firstName: string;
   lastName: string;
   avatar?: string;
+  emailVerified?: boolean;
   phone?: string;
   addresses: Address[];
   createdAt: string;
@@ -29,8 +42,15 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  signup: (data: { email: string; password: string; firstName: string; lastName: string }) => Promise<{ success: boolean; error?: string }>;
-  logout: () => void;
+  signup: (data: {
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+  }) => Promise<{ success: boolean; error?: string }>;
+  loginWithGoogle: () => Promise<{ success: boolean; error?: string }>;
+  sendPasswordReset: (email: string) => Promise<{ success: boolean; error?: string }>;
+  logout: () => Promise<void>;
   updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
   addAddress: (address: Omit<Address, "id">) => Promise<void>;
   removeAddress: (id: string) => void;
@@ -39,7 +59,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const SESSION_KEY = "danywens_session";
+const SESSION_KEY = "cbraqua_session";
+const LEGACY_SESSION_KEY = "danywens_session";
 
 function normalizeUser(profile: any): UserProfile {
   return { ...profile, addresses: Array.isArray(profile?.addresses) ? profile.addresses : [] };
@@ -48,48 +69,186 @@ function normalizeUser(profile: any): UserProfile {
 function persistUser(profile: any): UserProfile {
   const normalized = normalizeUser(profile);
   localStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
+  localStorage.removeItem(LEGACY_SESSION_KEY);
   return normalized;
+}
+
+function formatFirebaseError(err: any): string {
+  const code: string = err?.code || "";
+  switch (code) {
+    case "auth/invalid-email":
+      return "Please enter a valid email address.";
+    case "auth/user-disabled":
+      return "This account has been disabled.";
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+    case "auth/invalid-credential":
+      return "Invalid email or password.";
+    case "auth/email-already-in-use":
+      return "An account with this email already exists. Please sign in instead.";
+    case "auth/weak-password":
+      return "Password should be at least 6 characters.";
+    case "auth/too-many-requests":
+      return "Too many attempts. Please wait a moment and try again.";
+    case "auth/operation-not-allowed":
+      return "This sign-in method is not enabled in Firebase Authentication yet.";
+    case "auth/popup-closed-by-user":
+      return "Sign-in popup was closed before completing.";
+    case "auth/unauthorized-domain":
+      return "This domain is not authorized in Firebase Authentication settings.";
+    case "auth/network-request-failed":
+      return "Network error while contacting Firebase. Please check your connection.";
+    default:
+      return err?.message || "Authentication failed. Please try again.";
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const pendingNamesRef = useRef<{ firstName?: string; lastName?: string } | null>(null);
+
+  const syncFirebaseUser = async (
+    fbUser: FirebaseUser,
+    names?: { firstName?: string; lastName?: string }
+  ): Promise<UserProfile> => {
+    const idToken = await fbUser.getIdToken();
+    const profile = await api.auth.firebaseSync({
+      idToken,
+      firstName: names?.firstName,
+      lastName: names?.lastName,
+    });
+    const normalized = persistUser(profile);
+    setUser(normalized);
+    return normalized;
+  };
 
   useEffect(() => {
-    const session = localStorage.getItem(SESSION_KEY);
-    if (session) {
+    analyticsPromise.catch(() => {});
+
+    // Hydrate optimistically from local cache while Firebase checks session
+    const cached = localStorage.getItem(SESSION_KEY) || localStorage.getItem(LEGACY_SESSION_KEY);
+    if (cached) {
       try {
-        setUser(normalizeUser(JSON.parse(session)));
+        setUser(normalizeUser(JSON.parse(cached)));
       } catch {
         localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(LEGACY_SESSION_KEY);
       }
     }
-    setIsLoading(false);
+
+    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      if (!fbUser) {
+        setUser(null);
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(LEGACY_SESSION_KEY);
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const names = pendingNamesRef.current || undefined;
+        pendingNamesRef.current = null;
+        await syncFirebaseUser(fbUser, names);
+      } catch (err) {
+        console.error("Failed to sync Firebase session:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    });
+
+    return () => unsubscribe();
   }, []);
 
   const login = async (email: string, password: string) => {
+    const normalizedEmail = email.trim().toLowerCase();
     try {
-      const profile = await api.auth.login({ email, password });
-      setUser(persistUser(profile));
+      const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
+      await syncFirebaseUser(cred.user);
       return { success: true };
     } catch (err: any) {
-      return { success: false, error: err.message || "Invalid credentials" };
+      // Seamless migration for pre-Firebase SQLite users if their legacy password matches
+      if (
+        err?.code === "auth/user-not-found" ||
+        err?.code === "auth/invalid-credential"
+      ) {
+        try {
+          const legacyProfile = await api.auth.login({ email: normalizedEmail, password });
+          const displayName = `${legacyProfile.firstName || ""} ${legacyProfile.lastName || ""}`.trim();
+          pendingNamesRef.current = {
+            firstName: legacyProfile.firstName,
+            lastName: legacyProfile.lastName,
+          };
+          const migrated = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
+          if (displayName) {
+            await updateFirebaseProfile(migrated.user, { displayName }).catch(() => {});
+          }
+          await syncFirebaseUser(migrated.user, pendingNamesRef.current);
+          return { success: true };
+        } catch {
+          // Legacy check failed too — fall through to Firebase error
+        }
+      }
+      return { success: false, error: formatFirebaseError(err) };
     }
   };
 
-  const signup = async (data: { email: string; password: string; firstName: string; lastName: string }) => {
+  const signup = async (data: {
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+  }) => {
+    const normalizedEmail = data.email.trim().toLowerCase();
+    const firstName = data.firstName.trim();
+    const lastName = data.lastName.trim();
     try {
-      const profile = await api.auth.signup(data);
-      setUser(persistUser(profile));
+      pendingNamesRef.current = { firstName, lastName };
+      const cred = await createUserWithEmailAndPassword(auth, normalizedEmail, data.password);
+      const displayName = `${firstName} ${lastName}`.trim();
+      if (displayName) {
+        await updateFirebaseProfile(cred.user, { displayName }).catch(() => {});
+      }
+      sendEmailVerification(cred.user).catch(() => {});
+      await syncFirebaseUser(cred.user, { firstName, lastName });
       return { success: true };
     } catch (err: any) {
-      return { success: false, error: err.message || "Signup failed" };
+      pendingNamesRef.current = null;
+      return { success: false, error: formatFirebaseError(err) };
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem(SESSION_KEY);
+  const loginWithGoogle = async () => {
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      await syncFirebaseUser(cred.user);
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: formatFirebaseError(err) };
+    }
+  };
+
+  const sendPasswordReset = async (email: string) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      return { success: false, error: "Please enter your email address first." };
+    }
+    try {
+      await sendPasswordResetEmail(auth, normalizedEmail);
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: formatFirebaseError(err) };
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await signOut(auth);
+    } finally {
+      setUser(null);
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(LEGACY_SESSION_KEY);
+    }
   };
 
   const updateProfile = async (updates: Partial<UserProfile>) => {
@@ -126,7 +285,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isAuthenticated: !!user, isLoading, login, signup, logout, updateProfile, addAddress, removeAddress, updateAddress }}
+      value={{
+        user,
+        isAuthenticated: !!user,
+        isLoading,
+        login,
+        signup,
+        loginWithGoogle,
+        sendPasswordReset,
+        logout,
+        updateProfile,
+        addAddress,
+        removeAddress,
+        updateAddress,
+      }}
     >
       {children}
     </AuthContext.Provider>

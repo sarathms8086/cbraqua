@@ -85,6 +85,8 @@ export const api = {
     return res.json();
   },
   auth: {
+    firebaseSync: (data: { idToken: string; firstName?: string; lastName?: string }) =>
+      apiFetch("/auth/firebase-sync", { method: "POST", body: JSON.stringify(data) }),
     login: (data: any) => apiFetch("/auth/login", { method: "POST", body: JSON.stringify(data) }),
     signup: (data: any) => apiFetch("/auth/signup", { method: "POST", body: JSON.stringify(data) }),
     updateProfile: (data: any) => apiFetch("/auth/profile", { method: "PUT", body: JSON.stringify(data) }),
