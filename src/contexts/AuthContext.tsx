@@ -107,14 +107,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const pendingNamesRef = useRef<{ firstName?: string; lastName?: string } | null>(null);
+  const suppressNextAuthEventRef = useRef(false);
 
   const syncFirebaseUser = async (
     fbUser: FirebaseUser,
+    event: "signup" | "login" | "session",
     names?: { firstName?: string; lastName?: string }
   ): Promise<UserProfile> => {
     const idToken = await fbUser.getIdToken();
     const profile = await api.auth.firebaseSync({
       idToken,
+      event,
       firstName: names?.firstName,
       lastName: names?.lastName,
     });
@@ -146,10 +149,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      if (suppressNextAuthEventRef.current) {
+        suppressNextAuthEventRef.current = false;
+        setIsLoading(false);
+        return;
+      }
+
       try {
         const names = pendingNamesRef.current || undefined;
         pendingNamesRef.current = null;
-        await syncFirebaseUser(fbUser, names);
+        await syncFirebaseUser(fbUser, "session", names);
       } catch (err) {
         console.error("Failed to sync Firebase session:", err);
       } finally {
@@ -163,10 +172,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     const normalizedEmail = email.trim().toLowerCase();
     try {
+      suppressNextAuthEventRef.current = true;
       const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
-      await syncFirebaseUser(cred.user);
+      await syncFirebaseUser(cred.user, "login");
       return { success: true };
     } catch (err: any) {
+      suppressNextAuthEventRef.current = false;
       // Seamless migration for pre-Firebase SQLite users if their legacy password matches
       if (
         err?.code === "auth/user-not-found" ||
@@ -179,13 +190,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             firstName: legacyProfile.firstName,
             lastName: legacyProfile.lastName,
           };
+          suppressNextAuthEventRef.current = true;
           const migrated = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
           if (displayName) {
             await updateFirebaseProfile(migrated.user, { displayName }).catch(() => {});
           }
-          await syncFirebaseUser(migrated.user, pendingNamesRef.current);
+          await syncFirebaseUser(migrated.user, "login", pendingNamesRef.current);
           return { success: true };
         } catch {
+          suppressNextAuthEventRef.current = false;
           // Legacy check failed too — fall through to Firebase error
         }
       }
@@ -204,15 +217,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const lastName = data.lastName.trim();
     try {
       pendingNamesRef.current = { firstName, lastName };
+      suppressNextAuthEventRef.current = true;
       const cred = await createUserWithEmailAndPassword(auth, normalizedEmail, data.password);
       const displayName = `${firstName} ${lastName}`.trim();
       if (displayName) {
         await updateFirebaseProfile(cred.user, { displayName }).catch(() => {});
       }
       sendEmailVerification(cred.user).catch(() => {});
-      await syncFirebaseUser(cred.user, { firstName, lastName });
+      await syncFirebaseUser(cred.user, "signup", { firstName, lastName });
       return { success: true };
     } catch (err: any) {
+      suppressNextAuthEventRef.current = false;
       pendingNamesRef.current = null;
       return { success: false, error: formatFirebaseError(err) };
     }
@@ -220,10 +235,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginWithGoogle = async () => {
     try {
+      suppressNextAuthEventRef.current = true;
       const cred = await signInWithPopup(auth, googleProvider);
-      await syncFirebaseUser(cred.user);
+      await syncFirebaseUser(cred.user, "login");
       return { success: true };
     } catch (err: any) {
+      suppressNextAuthEventRef.current = false;
       return { success: false, error: formatFirebaseError(err) };
     }
   };

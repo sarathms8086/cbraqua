@@ -16,6 +16,12 @@ import { getUploadDir } from "./upload-paths";
 import { getRazorpayConfig } from "./razorpay-config";
 import { sendContactEmail, sendOrderNotification, sendCustomerConfirmation, isMailConfigured } from "./mailer";
 import { getGoogleReviews } from "./google-reviews";
+import {
+  getGoogleSheetsWebhookUrl,
+  GOOGLE_SHEETS_SETTING_KEY,
+  syncCustomerToSheet,
+  syncAllCustomersToSheet,
+} from "./google-sheets";
 
 const prisma = new PrismaClient();
 const app = express();
@@ -482,6 +488,13 @@ app.post("/api/orders/verify", async (req, res) => {
         console.error("Customer confirmation email failed (payment still confirmed):", e);
       }
 
+      // Also update customer's row in Google Sheets (orders count & total spent)
+      void syncCustomerToSheet(
+        prisma,
+        { userId: paidOrder.userId, email: paidOrder.customerEmail },
+        "order"
+      );
+
       return res.json({ success: true, message: "Payment verified successfully" });
     } else {
       return res.status(400).json({ error: "Invalid signature" });
@@ -541,7 +554,7 @@ function sanitizeUser(user: any) {
 }
 
 app.post("/api/auth/firebase-sync", async (req, res) => {
-  const { idToken, firstName, lastName } = req.body || {};
+  const { idToken, firstName, lastName, event } = req.body || {};
   if (!idToken || typeof idToken !== "string") {
     return res.status(400).json({ error: "Firebase ID token is required." });
   }
@@ -579,6 +592,9 @@ app.post("/api/auth/firebase-sync", async (req, res) => {
       include: { addresses: true },
     });
 
+    const isExplicitLoginOrSignup = event === "login" || event === "signup";
+    let sheetEvent: "signup" | "login" | null = null;
+
     if (!user) {
       user = await prisma.user.create({
         data: {
@@ -586,21 +602,39 @@ app.post("/api/auth/firebase-sync", async (req, res) => {
           password: `firebase:${crypto.randomBytes(24).toString("hex")}`,
           firstName: resolvedFirst,
           lastName: resolvedLast,
+          loginCount: 1,
+          lastLoginAt: new Date(),
         },
         include: { addresses: true },
       });
-    } else if (
-      (firstName || lastName) &&
-      (!user.firstName || user.firstName === email.split("@")[0])
-    ) {
-      user = await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          firstName: resolvedFirst,
-          lastName: resolvedLast || user.lastName,
-        },
-        include: { addresses: true },
-      });
+      sheetEvent = "signup";
+    } else {
+      const updateData: any = {};
+      if (
+        (firstName || lastName) &&
+        (!user.firstName || user.firstName === email.split("@")[0])
+      ) {
+        updateData.firstName = resolvedFirst;
+        updateData.lastName = resolvedLast || user.lastName;
+      }
+      if (isExplicitLoginOrSignup) {
+        updateData.loginCount = { increment: 1 };
+        updateData.lastLoginAt = new Date();
+        sheetEvent = "login";
+      } else if (!user.lastLoginAt) {
+        updateData.lastLoginAt = new Date();
+      }
+      if (Object.keys(updateData).length > 0) {
+        user = await prisma.user.update({
+          where: { id: user.id },
+          data: updateData,
+          include: { addresses: true },
+        });
+      }
+    }
+
+    if (sheetEvent) {
+      void syncCustomerToSheet(prisma, { userId: user.id }, sheetEvent);
     }
 
     res.json({
@@ -643,11 +677,12 @@ app.put("/api/auth/profile", async (req, res) => {
   const { email, firstName, lastName, phone } = req.body;
   try {
     const user = await prisma.user.update({
-      where: { email },
+      where: { email: String(email || "").trim().toLowerCase() },
       data: { firstName, lastName, phone },
       include: { addresses: true }
     });
-    res.json(user);
+    void syncCustomerToSheet(prisma, { userId: user.id }, "profile_update");
+    res.json(sanitizeUser(user));
   } catch (err) {
     res.status(400).json({ error: "Update failed" });
   }
@@ -663,7 +698,10 @@ app.post("/api/auth/address", async (req, res) => {
       where: { id: userId },
       include: { addresses: true }
     });
-    res.json(user);
+    if (user) {
+      void syncCustomerToSheet(prisma, { userId: user.id }, "profile_update");
+    }
+    res.json(sanitizeUser(user));
   } catch (err) {
     res.status(400).json({ error: "Failed to add address" });
   }
@@ -788,6 +826,44 @@ app.put("/api/orders/:id/status", async (req, res) => {
 });
 
 // --- CUSTOMERS ---
+app.get("/api/customers/sheet-config", async (req, res) => {
+  try {
+    const webhookUrl = await getGoogleSheetsWebhookUrl(prisma);
+    res.json({
+      webhookUrl,
+      configured: Boolean(webhookUrl),
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to load Google Sheets config" });
+  }
+});
+
+app.put("/api/customers/sheet-config", async (req, res) => {
+  try {
+    const rawUrl = typeof req.body?.webhookUrl === "string" ? req.body.webhookUrl.trim() : "";
+    if (rawUrl && !rawUrl.startsWith("https://")) {
+      return res.status(400).json({ error: "Webhook URL must start with https://" });
+    }
+    await prisma.setting.upsert({
+      where: { key: GOOGLE_SHEETS_SETTING_KEY },
+      update: { value: JSON.stringify(rawUrl) },
+      create: { key: GOOGLE_SHEETS_SETTING_KEY, value: JSON.stringify(rawUrl) },
+    });
+    res.json({ webhookUrl: rawUrl, configured: Boolean(rawUrl) });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to save Google Sheets config" });
+  }
+});
+
+app.post("/api/customers/sync-sheet", async (req, res) => {
+  try {
+    const result = await syncAllCustomersToSheet(prisma);
+    res.json({ ok: true, ...result });
+  } catch (error: any) {
+    res.status(400).json({ error: error?.message || "Failed to sync customers to Google Sheets" });
+  }
+});
+
 app.get("/api/customers", async (req, res) => {
   try {
     const customers = await prisma.user.findMany({
@@ -795,11 +871,25 @@ app.get("/api/customers", async (req, res) => {
         _count: {
           select: { orders: true }
         },
+        orders: {
+          where: { status: "paid" },
+          select: { amount: true }
+        },
         addresses: true
       },
       orderBy: { createdAt: "desc" }
     });
-    res.json(customers);
+    const formatted = customers.map((c) => {
+      const paidOrdersCount = c.orders.length;
+      const totalSpent = c.orders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
+      const { orders: _orders, ...safeUser } = sanitizeUser(c);
+      return {
+        ...safeUser,
+        paidOrdersCount,
+        totalSpent,
+      };
+    });
+    res.json(formatted);
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch customers" });
   }
@@ -815,7 +905,7 @@ app.get("/api/customers/:id", async (req, res) => {
       }
     });
     if (!customer) return res.status(404).json({ error: "Customer not found" });
-    res.json(customer);
+    res.json(sanitizeUser(customer));
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch customer" });
   }

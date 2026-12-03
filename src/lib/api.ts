@@ -69,6 +69,13 @@ export const api = {
   customers: {
     getAll: () => apiFetch<any[]>("/customers"),
     getOne: (id: string) => apiFetch<any>(`/customers/${id}`),
+    getSheetConfig: () => apiFetch<{ webhookUrl: string; configured: boolean }>("/customers/sheet-config"),
+    saveSheetConfig: (webhookUrl: string) =>
+      apiFetch<{ webhookUrl: string; configured: boolean }>("/customers/sheet-config", {
+        method: "PUT",
+        body: JSON.stringify({ webhookUrl }),
+      }),
+    syncSheet: () => apiFetch<{ ok: boolean; synced: number }>("/customers/sync-sheet", { method: "POST" }),
   },
   media: {
     getAll: () => apiFetch<any[]>("/media"),
@@ -85,8 +92,12 @@ export const api = {
     return res.json();
   },
   auth: {
-    firebaseSync: (data: { idToken: string; firstName?: string; lastName?: string }) =>
-      apiFetch("/auth/firebase-sync", { method: "POST", body: JSON.stringify(data) }),
+    firebaseSync: (data: {
+      idToken: string;
+      firstName?: string;
+      lastName?: string;
+      event?: "signup" | "login" | "session";
+    }) => apiFetch("/auth/firebase-sync", { method: "POST", body: JSON.stringify(data) }),
     login: (data: any) => apiFetch("/auth/login", { method: "POST", body: JSON.stringify(data) }),
     signup: (data: any) => apiFetch("/auth/signup", { method: "POST", body: JSON.stringify(data) }),
     updateProfile: (data: any) => apiFetch("/auth/profile", { method: "PUT", body: JSON.stringify(data) }),
