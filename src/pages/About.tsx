@@ -55,6 +55,10 @@ interface GoogleReviewsPayload {
   rating: number | null;
   userRatingCount: number;
   googleMapsUri: string | null;
+  reviewsUri: string | null;
+  writeAReviewUri: string | null;
+  reviewSummary: string | null;
+  reviewSummaryDisclosure: string | null;
   reviews: LiveGoogleReview[];
   error?: string;
 }
@@ -91,6 +95,10 @@ const About = () => {
             rating: null,
             userRatingCount: 0,
             googleMapsUri: null,
+            reviewsUri: null,
+            writeAReviewUri: null,
+            reviewSummary: null,
+            reviewSummaryDisclosure: null,
             reviews: [],
           });
         }
@@ -104,7 +112,11 @@ const About = () => {
   }, []);
 
   const liveReviews = reviewsData?.reviews ?? [];
-  const mapsOrSearchUrl = reviewsData?.googleMapsUri || GOOGLE_REVIEWS_URL;
+  const mapsOrSearchUrl =
+    reviewsData?.reviewsUri || reviewsData?.googleMapsUri || GOOGLE_REVIEWS_URL;
+  const writeReviewUrl = reviewsData?.writeAReviewUri;
+  const reviewSummary = reviewsData?.reviewSummary;
+  const reviewSummaryDisclosure = reviewsData?.reviewSummaryDisclosure;
   const overallRating = reviewsData?.rating;
   const totalCount = reviewsData?.userRatingCount ?? 0;
 
@@ -273,115 +285,167 @@ const About = () => {
                 </div>
               ))}
             </div>
-          ) : liveReviews.length > 0 ? (
-            /* Real Fetched Google Reviews Grid */
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {liveReviews.map((rev) => (
-                <div
-                  key={rev.id}
-                  className="flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-[#0c1622] border border-slate-200 dark:border-[#1a2d40] shadow-sm hover:shadow-md hover:border-sky-300 dark:hover:border-sky-700/60 transition-all"
-                >
-                  <div>
-                    {/* Reviewer Header */}
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-3 min-w-0">
-                        {rev.authorPhotoUrl ? (
-                          <img
-                            src={rev.authorPhotoUrl}
-                            alt={rev.authorName}
-                            referrerPolicy="no-referrer"
-                            className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
-                          />
-                        ) : (
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-sky-600 to-cyan-600 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
-                            {getInitials(rev.authorName)}
+          ) : (
+            <div className="space-y-8">
+              {/* Official Google AI Summary Card (from Places API New reviewSummary) */}
+              {reviewSummary && (
+                <div className="p-6 md:p-8 rounded-2xl bg-sky-50/70 dark:bg-[#0c1622] border border-sky-200 dark:border-[#1a2d40] shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-cyan-400">
+                      <GoogleIcon className="w-4 h-4" />
+                      <span>
+                        Google Customer Highlights
+                        {totalCount > 0 ? ` (${totalCount} Reviews)` : ""}
+                      </span>
+                    </div>
+                    {reviewSummaryDisclosure && (
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {reviewSummaryDisclosure}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm md:text-base text-slate-800 dark:text-slate-200 leading-relaxed">
+                    “{reviewSummary}”
+                  </p>
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <a
+                      href={mapsOrSearchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 px-5 py-2.5 rounded-full text-xs font-bold transition-all shadow-sm"
+                    >
+                      <GoogleIcon className="w-3.5 h-3.5" />
+                      <span>
+                        Read All {totalCount > 0 ? `${totalCount} ` : ""}Reviews on Google
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    {writeReviewUrl && (
+                      <a
+                        href={writeReviewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 px-5 py-2.5 rounded-full text-xs font-bold transition-all"
+                      >
+                        <span>Write a Google Review</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {liveReviews.length > 0 ? (
+                /* Real Fetched Google Reviews Grid */
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {liveReviews.map((rev) => (
+                    <div
+                      key={rev.id}
+                      className="flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-[#0c1622] border border-slate-200 dark:border-[#1a2d40] shadow-sm hover:shadow-md hover:border-sky-300 dark:hover:border-sky-700/60 transition-all"
+                    >
+                      <div>
+                        {/* Reviewer Header */}
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex items-center gap-3 min-w-0">
+                            {rev.authorPhotoUrl ? (
+                              <img
+                                src={rev.authorPhotoUrl}
+                                alt={rev.authorName}
+                                referrerPolicy="no-referrer"
+                                className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                              />
+                            ) : (
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-sky-600 to-cyan-600 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+                                {getInitials(rev.authorName)}
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              {rev.authorUri ? (
+                                <a
+                                  href={rev.authorUri}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-sm font-bold text-slate-900 dark:text-white leading-tight hover:text-sky-600 dark:hover:text-sky-400 transition-colors truncate block"
+                                >
+                                  {rev.authorName}
+                                </a>
+                              ) : (
+                                <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
+                                  {rev.authorName}
+                                </h4>
+                              )}
+                              {rev.relativeTime && (
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  {rev.relativeTime}
+                                </p>
+                              )}
+                            </div>
                           </div>
+                        </div>
+
+                        {/* Stars */}
+                        <div className="flex text-amber-400 mb-3">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`w-3.5 h-3.5 ${
+                                i < rev.rating
+                                  ? "fill-amber-400 text-amber-400"
+                                  : "text-slate-300 dark:text-slate-600"
+                              }`}
+                            />
+                          ))}
+                        </div>
+
+                        {/* Review Text */}
+                        {rev.text ? (
+                          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-4">
+                            {rev.text}
+                          </p>
+                        ) : (
+                          <p className="text-xs text-slate-400 italic mb-4">
+                            Rated {rev.rating} out of 5 stars on Google.
+                          </p>
                         )}
-                        <div className="min-w-0">
-                          {rev.authorUri ? (
-                            <a
-                              href={rev.authorUri}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-sm font-bold text-slate-900 dark:text-white leading-tight hover:text-sky-600 dark:hover:text-sky-400 transition-colors truncate block"
-                            >
-                              {rev.authorName}
-                            </a>
-                          ) : (
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
-                              {rev.authorName}
-                            </h4>
-                          )}
-                          {rev.relativeTime && (
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                              {rev.relativeTime}
-                            </p>
-                          )}
+                      </div>
+
+                      {/* Footer of Card */}
+                      <div className="pt-3 border-t border-slate-100 dark:border-[#182736] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="font-medium text-sky-700 dark:text-sky-400">
+                          Posted on Google
+                        </span>
+                        <div className="flex items-center gap-1 shrink-0 text-slate-400">
+                          <GoogleIcon className="w-3 h-3" />
+                          <span>Google Review</span>
                         </div>
                       </div>
                     </div>
-
-                    {/* Stars */}
-                    <div className="flex text-amber-400 mb-3">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-3.5 h-3.5 ${
-                            i < rev.rating
-                              ? "fill-amber-400 text-amber-400"
-                              : "text-slate-300 dark:text-slate-600"
-                          }`}
-                        />
-                      ))}
-                    </div>
-
-                    {/* Review Text */}
-                    {rev.text ? (
-                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-4">
-                        {rev.text}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-slate-400 italic mb-4">
-                        Rated {rev.rating} out of 5 stars on Google.
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Footer of Card */}
-                  <div className="pt-3 border-t border-slate-100 dark:border-[#182736] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                    <span className="font-medium text-sky-700 dark:text-sky-400">
-                      Posted on Google
-                    </span>
-                    <div className="flex items-center gap-1 shrink-0 text-slate-400">
-                      <GoogleIcon className="w-3 h-3" />
-                      <span>Google Review</span>
-                    </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          ) : (
-            /* Honest Google Fallback Box (when live API isn't configured or returns no text reviews yet) */
-            <div className="p-8 rounded-2xl bg-slate-50 dark:bg-[#0c1622] border border-slate-200 dark:border-[#1a2d40] text-center max-w-2xl mx-auto">
-              <div className="w-12 h-12 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center mx-auto mb-4 shadow-sm">
-                <GoogleIcon className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                See Our Latest Verified Reviews on Google
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
-                Read genuine customer experiences, aquarium setup photos, and live feedback directly on our official Google Business listing.
-              </p>
-              <a
-                href={mapsOrSearchUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
-              >
-                <GoogleIcon className="w-4 h-4" />
-                <span>Open Google Reviews</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              ) : !reviewSummary ? (
+                /* Honest Google Fallback Box (when live API isn't configured yet) */
+                <div className="p-8 rounded-2xl bg-slate-50 dark:bg-[#0c1622] border border-slate-200 dark:border-[#1a2d40] text-center max-w-2xl mx-auto">
+                  <div className="w-12 h-12 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <GoogleIcon className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                    See Our Latest Verified Reviews on Google
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+                    Read genuine customer experiences, aquarium setup photos, and live feedback directly on our official Google Business listing.
+                  </p>
+                  <a
+                    href={mapsOrSearchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
+                  >
+                    <GoogleIcon className="w-4 h-4" />
+                    <span>Open Google Reviews</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              ) : null}
             </div>
           )}
 

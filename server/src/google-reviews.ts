@@ -15,6 +15,10 @@ export interface GoogleReviewsResponse {
   rating: number | null;
   userRatingCount: number;
   googleMapsUri: string | null;
+  reviewsUri: string | null;
+  writeAReviewUri: string | null;
+  reviewSummary: string | null;
+  reviewSummaryDisclosure: string | null;
   reviews: NormalizedGoogleReview[];
   fetchedAt: string;
   error?: string;
@@ -26,6 +30,7 @@ const ERROR_CACHE_TTL_MS = 60 * 1000; // 1 minute
 let cachedResult: { data: GoogleReviewsResponse; expiresAt: number } | null = null;
 let cachedPlaceId: string | null = null;
 
+const DEFAULT_PLACE_ID = "ChIJv7_G5hMjrjsRQmX6WRa2CGE";
 const DEFAULT_SEARCH_QUERY = "CBR Aqua Culture Bangalore";
 
 function emptyResponse(configured: boolean, error?: string): GoogleReviewsResponse {
@@ -35,6 +40,10 @@ function emptyResponse(configured: boolean, error?: string): GoogleReviewsRespon
     rating: null,
     userRatingCount: 0,
     googleMapsUri: null,
+    reviewsUri: null,
+    writeAReviewUri: null,
+    reviewSummary: null,
+    reviewSummaryDisclosure: null,
     reviews: [],
     fetchedAt: new Date().toISOString(),
     ...(error ? { error } : {}),
@@ -50,7 +59,7 @@ async function fetchViaPlacesApiNew(
   let placeData: any = null;
 
   const fieldMask =
-    "id,displayName,rating,userRatingCount,googleMapsUri,reviews";
+    "id,displayName,rating,userRatingCount,googleMapsUri,googleMapsLinks,reviewSummary,reviews";
 
   if (!resolvedId) {
     const searchRes = await fetch("https://places.googleapis.com/v1/places:searchText", {
@@ -59,7 +68,7 @@ async function fetchViaPlacesApiNew(
         "Content-Type": "application/json",
         "X-Goog-Api-Key": apiKey,
         "X-Goog-FieldMask":
-          "places.id,places.displayName,places.rating,places.userRatingCount,places.googleMapsUri,places.reviews",
+          "places.id,places.displayName,places.rating,places.userRatingCount,places.googleMapsUri,places.googleMapsLinks,places.reviewSummary,places.reviews",
       },
       body: JSON.stringify({ textQuery: query }),
     });
@@ -124,6 +133,10 @@ async function fetchViaPlacesApiNew(
     userRatingCount:
       typeof placeData?.userRatingCount === "number" ? placeData.userRatingCount : reviews.length,
     googleMapsUri: placeData?.googleMapsUri || null,
+    reviewsUri: placeData?.googleMapsLinks?.reviewsUri || placeData?.reviewSummary?.reviewsUri || null,
+    writeAReviewUri: placeData?.googleMapsLinks?.writeAReviewUri || null,
+    reviewSummary: placeData?.reviewSummary?.text?.text || null,
+    reviewSummaryDisclosure: placeData?.reviewSummary?.disclosureText?.text || null,
     reviews,
     fetchedAt: new Date().toISOString(),
   };
@@ -191,6 +204,10 @@ async function fetchViaLegacyPlacesApi(
     userRatingCount:
       typeof result.user_ratings_total === "number" ? result.user_ratings_total : reviews.length,
     googleMapsUri: result.url || null,
+    reviewsUri: result.url || null,
+    writeAReviewUri: null,
+    reviewSummary: null,
+    reviewSummaryDisclosure: null,
     reviews,
     fetchedAt: new Date().toISOString(),
   };
@@ -198,7 +215,7 @@ async function fetchViaLegacyPlacesApi(
 
 export async function getGoogleReviews(forceRefresh = false): Promise<GoogleReviewsResponse> {
   const apiKey = (process.env.GOOGLE_PLACES_API_KEY || "").trim();
-  const placeId = (process.env.GOOGLE_PLACE_ID || "").trim() || undefined;
+  const placeId = (process.env.GOOGLE_PLACE_ID || DEFAULT_PLACE_ID).trim() || undefined;
   const query = (process.env.GOOGLE_PLACE_QUERY || DEFAULT_SEARCH_QUERY).trim();
 
   if (!apiKey) {
